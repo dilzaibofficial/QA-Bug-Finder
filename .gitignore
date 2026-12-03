@@ -29,9 +29,12 @@ backend/avatars/
 backend/chat_uploads/
 backend/__runlog.txt
 
-# ── Not part of this deploy — separate repos/projects ───────────────────────────
-bug-detector1_extracted/
-admin/
+# ── Frontends live in this repo too (Vercel builds them from sub-folders) ───────
+#    user app  : bug-detector1_extracted/bug-detector   (Vercel project qa-bug-finder)
+#    admin app : admin                                  (Vercel project bug-detector-admin)
+bug-detector1_extracted/*
+!bug-detector1_extracted/bug-detector/
+.vercel
 
 # ── Large raw training-data dumps — not needed at runtime, only saved_models/ is ─
 dataset1_extracted/

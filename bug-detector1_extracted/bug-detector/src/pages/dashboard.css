@@ -1,0 +1,550 @@
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  background:var(--bg);
+  padding:10px;
+  overflow-x:auto;
+}
+
+/* =======================
+   CARDS SECTION
+======================= */
+.cards{
+  display:flex;
+  gap:20px;
+  flex-wrap: wrap;
+}
+
+/* CARD (ONLY ONE CLEAN VERSION) */
+.card{
+  background:var(--surface);
+  padding:20px;
+  border-radius:var(--radius-md);
+  flex:1 1 300px;
+  max-width:350px;
+  min-height: 200px;
+  height:auto;
+  box-shadow: var(--shadow-sm);
+  margin:10px 5px;
+  border: 1px solid var(--border);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
+}
+
+/* CARD HOVER */
+.card:hover{
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+}
+
+/* CARD HEADER */
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  font-weight:bold;
+  font-size:large;
+  color: var(--text-secondary);
+}
+
+/* ICONS */
+.icon{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  flex-shrink: 0;
+  transition: transform 0.25s var(--ease);
+}
+
+.card:hover .icon{
+  transform: scale(1.08);
+}
+
+.green{background: linear-gradient(135deg, #34d399, #059669); box-shadow: 0 6px 14px -4px rgba(5,150,105,0.45);}
+.blue{background: linear-gradient(135deg, #60a5fa, #2563eb); box-shadow: 0 6px 14px -4px rgba(37,99,235,0.45);}
+.red{background: linear-gradient(135deg, #f87171, #dc2626); box-shadow: 0 6px 14px -4px rgba(220,38,38,0.45);}
+.purple{background: linear-gradient(135deg, #a78bfa, #7c3aed); box-shadow: 0 6px 14px -4px rgba(124,58,237,0.45);}
+
+/* PROGRESS */
+.progress{
+  height:5px;
+  background:var(--border);
+  margin-top:10px;
+  border-radius:5px;
+  overflow:hidden;
+}
+
+.progress div{
+  height:100%;
+  border-radius:5px;
+  transition: width 0.5s var(--ease);
+}
+
+.green-bar{
+  background:var(--success) !important;
+}
+.blue-bar{
+  background:var(--primary) !important;
+}
+.red-bar{
+  background:var(--danger) !important;
+}
+/* DIVIDER LINE */
+.divider{
+  height:1px;
+  background:var(--border);
+  margin:20px 0 12px 0;
+}
+
+/* CARD FOOTER */
+.card-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  transition: all 0.3s var(--ease);
+}
+
+.arrow{
+  font-size:18px;
+  font-weight:700;
+  transition: transform 0.3s var(--ease);
+}
+
+.card-footer:hover .arrow{
+  transform: translateX(6px);
+}
+
+/* =======================
+   TABLE
+======================= */
+.table-box{
+  margin-top:15px;
+  background:var(--surface);
+  padding:20px;
+  border-radius:var(--radius-md);
+  overflow-x:auto;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+/* TABLE HOVER */
+.table-box:hover{
+  box-shadow:var(--shadow-md);
+}
+
+/* TABLE */
+table{
+  width:100%;
+  margin-top:10px;
+  border-collapse: collapse;
+  color: var(--text);
+}
+
+th, td{
+  padding:10px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+}
+
+/* HEADER STYLE */
+thead tr{
+  background:var(--surface-2);
+}
+
+th{
+  color:var(--primary);
+  font-weight:600;
+  border-bottom:2px solid var(--border);
+}
+
+/* ROW HOVER */
+tr{
+  transition: background 0.2s var(--ease);
+}
+
+tr:hover{
+  background:var(--surface-2);
+  cursor:pointer;
+}
+
+/* =======================
+   BADGES
+======================= */
+.badge{
+  padding:5px 10px;
+  border-radius:5px;
+  font-size:14px;
+}
+
+.badge.green{
+  background:var(--success);
+  color:#f4f5f7;
+}
+
+.badge.yellow{
+  background:#eec249;
+  color:#3a2c00;
+}
+
+/* =======================
+   HEADING UNDERLINE
+======================= */
+.table-box h3{
+  position:relative;
+  border-bottom: 2px solid var(--border);
+  padding-bottom:8px;
+  margin-bottom:15px;
+  color: var(--text);
+}
+
+.table-box h3::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-2px;
+  width:80px;
+  height:3px;
+  background:var(--primary);
+  border-radius:5px;
+}
+
+/* =======================
+   RESPONSIVE
+======================= */
+@media(max-width:560px){
+  .cards{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:12px;
+  }
+
+  .card{
+    flex:0 1 auto;
+    width:100%;
+    max-width:100%;
+    min-height:0;
+    padding:14px;
+    margin:0;
+  }
+
+  .card-header{
+    font-size:13px;
+  }
+
+  .card-header h2,
+  .card h2{
+    font-size:26px !important;
+  }
+
+  .icon{
+    width:28px;
+    height:28px;
+    font-size:13px;
+  }
+
+  .divider{
+    margin:10px 0 8px 0;
+  }
+
+  .card-footer{
+    font-size:12.5px;
+  }
+
+  .table-box,
+  .workflow-box,
+  .smart-box{
+    padding:16px;
+  }
+}
+
+/* 1st card - GREEN */
+.cards .card:nth-child(1) .card-footer{
+  color:var(--success);
+}
+
+/* 2nd card - BLUE */
+.cards .card:nth-child(2) .card-footer{
+  color:var(--primary);
+}
+
+/* 3rd card - RED */
+.cards .card:nth-child(3) .card-footer{
+  color:var(--danger);
+}
+
+.cards .card:nth-child(1) .card-footer:hover,
+.cards .card:nth-child(2) .card-footer:hover,
+.cards .card:nth-child(3) .card-footer:hover{
+  filter: brightness(0.85);
+}
+
+/* =======================
+   WORKFLOW BOX
+======================= */
+.workflow-box{
+  margin-top:15px;
+  background:var(--surface);
+  padding:25px;
+  border-radius:var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  transition: background 0.25s var(--ease);
+}
+
+.workflow-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.workflow-header h3{
+  font-size:20px;
+  font-weight:700;
+  color: var(--text);
+}
+
+.workflow-header p{
+  font-size:14.5px;
+  color:var(--text-secondary);
+  margin-top:5px;
+  max-width:500px;
+}
+
+/* BUTTON */
+.hide-btn{
+  background:var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  padding:8px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  font-size:12.5px;
+  font-weight: 600;
+  white-space:nowrap;
+  transition: background 0.2s var(--ease), transform 0.15s var(--ease);
+}
+
+.hide-btn:hover{
+  background: var(--primary);
+  color: var(--on-primary);
+  transform: translateY(-1px);
+}
+
+/* =======================
+   STEP CARDS — unified icon + number badge, single row
+======================= */
+.steps-cards{
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:0;
+  text-align:center;
+  margin-top: 22px;
+}
+
+.step-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:10px 12px;
+  position:relative;
+  height:100%;
+  animation: step-in 0.5s var(--ease) both;
+}
+
+.step-card:not(:last-child)::after{
+  content:"";
+  position:absolute;
+  right:0;
+  top:24px;
+  bottom:20px;
+  width:1px;
+  background: var(--border);
+}
+
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ICON */
+.icon-box{
+  position: relative;
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:10px auto;
+  font-size:21px;
+  color:white;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  box-shadow: 0 6px 16px -4px rgba(0,0,0,0.35);
+}
+
+.step-card:hover .icon-box{
+  transform: translateY(-4px) scale(1.05);
+}
+
+.step-badge{
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--bg);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+/* STEP TONES */
+.step-1{background:#0bc0d8;}
+.step-2{background:#eab308;}
+.step-3{background:#fd8e3e;}
+.step-4{background:#22c55e;}
+.step-5{background:#e6308b;}
+.step-6{background:#8a3ba1;}
+.step-7{background:#f34e4e;}
+
+/* TITLE */
+.step-card h4{
+  font-size:15.5px;
+  font-weight:700;
+  margin:8px 0;
+  color: var(--text);
+
+  min-height: 40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.step-card p{
+  font-size:13.5px;
+  color:var(--text-secondary);
+  margin-top: 6px;
+  min-height: 45px;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  text-align:center;
+}
+
+.step-card ul{
+  list-style:none;
+  padding:0;
+  font-size:13.5px;
+  color:var(--text-secondary);
+}
+
+/* =======================
+   SMART BOX
+======================= */
+.smart-box{
+  margin-top:20px;
+  background: var(--info-soft);
+  padding:20px;
+  border-radius:var(--radius-lg);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border:1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 16px;
+  transition: background 0.25s var(--ease);
+}
+
+.smart-left{
+  display:flex;
+  gap:15px;
+  align-items:flex-start;
+}
+
+/* ICON */
+.info-icon{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:var(--info);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  font-size:18px;
+  flex-shrink: 0;
+}
+
+/* TEXT */
+.smart-left h4{
+  font-size:15px;
+  margin-bottom:4px;
+  color: var(--text);
+}
+
+.smart-left p{
+  font-size:13px;
+  color:var(--text-secondary);
+  max-width:500px;
+}
+
+/* RIGHT SIDE ICON */
+.smart-right{
+  font-size:50px;
+}
+
+/* =======================
+   RESPONSIVE — workflow steps
+======================= */
+@media(max-width:900px){
+  .steps-cards{
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 26px;
+  }
+
+  .step-card:nth-child(4n)::after{
+    display:none;
+  }
+}
+
+@media(max-width:560px){
+  .steps-cards{
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .step-card:nth-child(4n)::after{
+    display:block;
+  }
+
+  .step-card:nth-child(2n)::after{
+    display:none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-card {
+    animation: none;
+  }
+}

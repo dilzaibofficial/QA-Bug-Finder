@@ -1,0 +1,165 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ============================================================
+   DESIGN TOKENS — light is the default; [data-theme="dark"] on
+   <html> switches every token at once. Every page should read
+   colors from these variables, never hardcode hex again.
+   ============================================================ */
+:root {
+  --bg: #f8fafc;
+  --bg-soft: #eef2f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --on-primary: #ffffff;
+
+  --accent: #ea580c;
+  --accent-soft: #fff7ed;
+
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --warning: #f59e0b;
+  --warning-soft: #fffbeb;
+  --info: #0ea5e9;
+  --info-soft: #f0f9ff;
+
+  /* AI features (AI Bug Fixer, Buggy Bot): one purple identity across the app.
+     The button gradient stays fixed so white text keeps >= 4.5:1 contrast in both themes. */
+  --ai-btn-a: #7c3aed;
+  --ai-btn-b: #5b21b6;
+  --ai-a: #7c3aed;
+  --ai-text: #6d28d9;
+  --ai-soft: #f5f3ff;
+  --ai-border: #ddd6fe;
+  --ai-cyan: #0891b2;
+  --ai-ring: rgba(124, 58, 237, 0.28);
+
+  --sidebar-start: #1e3a5f;
+  --sidebar-end: #14283f;
+  --sidebar-text: #cbd5e1;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b1220;
+  --bg-soft: #0f1729;
+  --surface: #151f32;
+  --surface-2: #1b2740;
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  --border: #2a3750;
+  --border-strong: #3a4a68;
+
+  --primary: #4f8dfd;
+  --primary-hover: #7aa9ff;
+  --primary-soft: rgba(79, 141, 253, 0.14);
+  --on-primary: #06122b;
+
+  --accent: #fb923c;
+  --accent-soft: rgba(251, 146, 60, 0.14);
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.12);
+
+  --ai-a: #8b5cf6;
+  --ai-text: #c4b5fd;
+  --ai-soft: rgba(139, 92, 246, 0.16);
+  --ai-border: rgba(167, 139, 250, 0.35);
+  --ai-cyan: #22d3ee;
+  --ai-ring: rgba(167, 139, 250, 0.4);
+
+  --sidebar-start: #0f1c30;
+  --sidebar-end: #070d18;
+  --sidebar-text: #94a3b8;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Scrollbars stay functional everywhere (wheel/touch/keyboard/drag all
+   still work) — only the visual gray track/thumb is hidden, app-wide. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+    'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Smooth, app-wide theme switch — targets the structural/content
+   elements every page is built from, not a blanket `*` (which would
+   also fight hover transforms and other intentional transitions). */
+body,
+.card, .card1, .card2, .glass, .stat, .stat-card,
+.topbar, .sidebar, .content, .table-box, .table-box-scroll,
+input, select, textarea, button {
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease),
+    border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+img {
+  max-width: 100%;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

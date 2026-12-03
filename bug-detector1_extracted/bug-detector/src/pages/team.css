@@ -1,0 +1,646 @@
+.team-page {
+  padding: 4px 0 40px;
+}
+
+.team-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.team-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.team-title-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.team-header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.team-header p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  max-width: 520px;
+}
+
+.team-flash {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+}
+
+.team-flash-ok {
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid var(--success-soft);
+}
+
+.team-flash-err {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-soft);
+}
+
+/* ================= CARDS (shared) ================= */
+
+.team-invites-card,
+.team-personal-card,
+.team-info-card,
+.team-invite-card,
+.team-members-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.team-invites-card h2,
+.team-members-card h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* ================= INVITES ================= */
+
+.team-invite-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.team-invite-row strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.team-invite-row p {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.team-invite-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ================= PERSONAL / CREATE TEAM ================= */
+
+.team-personal-card {
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.team-personal-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.team-personal-card h2 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.team-personal-card p {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  max-width: 480px;
+  margin: 0 auto 22px;
+  line-height: 1.6;
+}
+
+.team-create-form {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.team-create-form input {
+  width: 260px;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+/* ================= TEAM INFO ================= */
+
+.team-info-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.team-info-left h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.team-info-left p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* ================= INVITE FORM ================= */
+
+.team-invite-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.team-invite-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.team-invite-form input {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.team-invite-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ================= MEMBERS ================= */
+
+.team-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.team-member-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: background 0.2s var(--ease);
+}
+
+.team-member-row:hover {
+  background: var(--surface-2);
+}
+
+.team-member-avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.team-member-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.team-member-info strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.team-member-info span {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-role-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.team-role-badge.owner {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.team-role-badge.member {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.team-remove-btn {
+  border: 1px solid var(--danger-soft);
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.team-remove-btn:hover {
+  background: var(--danger-soft);
+}
+
+/* ================= BUTTONS ================= */
+
+.team-btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s var(--ease), transform 0.15s var(--ease);
+}
+
+.team-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.team-btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.team-btn-ghost {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.team-btn-ghost:hover {
+  background: var(--surface-2);
+}
+
+.team-btn-ghost.team-danger {
+  color: var(--danger);
+  border-color: var(--danger-soft);
+}
+
+.team-btn-ghost.team-danger:hover {
+  background: var(--danger-soft);
+}
+
+/* ================= TEAM MODE SWITCH ================= */
+
+.team-switch-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 4px;
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  gap: 14px;
+  transition: background 0.25s var(--ease);
+}
+
+.team-switch-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.team-switch-icon {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: background 0.3s var(--ease);
+}
+
+.team-switch-icon.on {
+  background: var(--primary-soft);
+}
+
+.team-switch-left h2 {
+  margin: 0 0 3px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.team-switch-left p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.team-toggle {
+  width: 56px;
+  height: 30px;
+  border-radius: 30px;
+  background: var(--border-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s var(--ease);
+  flex-shrink: 0;
+}
+
+.team-toggle-on {
+  background: var(--primary);
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.35);
+}
+
+.team-toggle-busy {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.team-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.team-toggle-on .team-toggle-knob {
+  left: 29px;
+}
+
+/* ================= SLIDE PANELS ================= */
+
+.team-create-slide,
+.team-content-slide {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: max-height 0.4s ease, opacity 0.3s ease, transform 0.3s ease,
+    margin-top 0.4s ease;
+}
+
+.team-create-slide.open,
+.team-content-slide.open {
+  max-height: 1200px;
+  opacity: 1;
+  transform: translateY(0);
+  margin-top: 16px;
+}
+
+.team-member-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+@media (max-width: 640px) {
+  .team-invite-row,
+  .team-switch-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ================= PROJECTS LIST ================= */
+
+.projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.project-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.project-card-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.project-card-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), #4338ca);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.project-card-left strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.project-card-role {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.project-card-body {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.25s ease, padding 0.35s ease;
+  padding: 0 20px;
+}
+
+.project-card-body.open {
+  max-height: 900px;
+  opacity: 1;
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.team-leave-btn {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--danger-soft);
+  color: var(--danger);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s var(--ease);
+}
+
+.team-leave-btn:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.team-leave-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ================= UPGRADE REDIRECT OVERLAY ================= */
+
+.team-upgrade-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: team-fade-in 0.2s ease;
+}
+
+.team-upgrade-card {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 40px 44px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: team-pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.team-upgrade-icon {
+  font-size: 44px;
+  margin-bottom: 12px;
+}
+
+.team-upgrade-card h2 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 19px;
+}
+
+.team-upgrade-card p {
+  margin: 0 0 20px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+}
+
+.team-upgrade-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--primary-soft);
+  border-top-color: var(--warning);
+  border-radius: 50%;
+  margin: 0 auto;
+  animation: team-spin 0.7s linear infinite;
+}
+
+@keyframes team-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes team-pop-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes team-spin {
+  to { transform: rotate(360deg); }
+}

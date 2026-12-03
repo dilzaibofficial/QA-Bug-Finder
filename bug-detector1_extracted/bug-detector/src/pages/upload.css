@@ -1,0 +1,252 @@
+/* center whole upload section */
+.upload-container{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-top:50px;
+  padding: 0 16px;
+}
+
+/* box stays same */
+.upload-box{
+  margin: auto;
+  text-align: center;
+  padding: 50px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 600px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  box-shadow: var(--shadow-sm);
+}
+
+.upload-box:hover{
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.upload-box h3{
+  border-bottom: 2px solid var(--border);
+  position: relative;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  display: inline-block;
+  color: var(--text);
+}
+
+.upload-box h3::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 3px;
+  background: var(--primary);
+  border-radius: 5px;
+}
+
+/* paragraph styling */
+.upload-box p{
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-top: 5px;
+}
+
+/* if "Browse" is inside text or span */
+.upload-box span{
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* icon */
+.cloud-icon{
+  font-size: 60px;
+  color: var(--text-muted);
+  margin-bottom: 15px;
+}
+
+/* button wrapper (outside box) */
+.upload-btn-wrapper{
+  margin-top:20px;
+}
+
+/* button styling */
+.upload-btn-wrapper button{
+  padding:12px 30px;
+  background:var(--primary);
+  color:var(--on-primary);
+  border:none;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  font-size:14px;
+  font-weight:600;
+
+  transition: background 0.25s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+/* hover */
+.upload-btn-wrapper button:hover{
+  background:var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 480px) {
+  .upload-box{
+    padding: 28px 18px;
+  }
+}
+
+/* ── Choose files / folder, selection summary, AI button row ───────────── */
+.up-picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.up-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.up-pick:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.up-pick:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.up-pick:focus-visible {
+  outline: 3px solid var(--ai-ring);
+  outline-offset: 2px;
+}
+
+.up-selection {
+  width: 100%;
+  max-width: 600px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.up-selection-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.up-selection-head span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.up-selection-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.up-selection-head button:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.up-selection ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.up-selection li {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.up-selection li.more {
+  color: var(--text-muted);
+}
+
+.up-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* the AI button keeps its own purple look inside the blue button row */
+.upload-btn-wrapper .af-btn,
+.upload-btn-wrapper .af-btn:hover:not(:disabled) {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  background: linear-gradient(135deg, var(--ai-btn-a), var(--ai-btn-b));
+}
+
+.upload-btn-wrapper .af-btn.locked,
+.upload-btn-wrapper .af-btn.locked:hover:not(:disabled) {
+  color: #1f1300;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+@media (max-width: 480px) {
+  .up-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .up-actions > * {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .up-pick {
+    flex: 1 1 100%;
+  }
+}

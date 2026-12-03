@@ -1,0 +1,834 @@
+/* =========================================
+   BSS PAGE
+========================================= */
+
+.bss-page {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 8px 12px 30px 12px;
+  box-sizing: border-box;
+  transition: background 0.25s var(--ease);
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.bss-page-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.bss-heading-icon {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.bss-page-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.bss-page-heading p {
+  margin: 2px 0 0 0;
+  color: var(--text-muted);
+  font-size: 9px;
+  line-height: 12px;
+}
+
+/* =========================================
+   COMMON CARD
+========================================= */
+
+.bss-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.bss-card h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================
+   TOP TWO CARDS
+
+   LEFT  = SMALLER
+   RIGHT = WIDER
+
+   This whole section fills the first screen.
+========================================= */
+
+.bss-top-cards {
+  display: grid;
+
+  /* Left smaller / Right wider */
+  grid-template-columns: 0.72fr 1.55fr;
+
+  gap: 12px;
+
+  /*
+     Header takes some height.
+     Remaining first viewport belongs to
+     these two cards.
+  */
+  height: calc(100vh - 78px);
+  min-height: 520px;
+
+  margin-bottom: 18px;
+
+  align-items: stretch;
+}
+
+/* =========================================
+   LEFT - OVERALL BUG SEVERITY
+========================================= */
+
+.bss-severity-card {
+  height: 100%;
+  min-height: 0;
+  padding: 18px 20px;
+  box-sizing: border-box;
+}
+
+.bss-severity-list {
+  margin-top: 30px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 26px;
+}
+
+.bss-severity-item {
+  width: 100%;
+}
+
+.bss-severity-label {
+  display: flex;
+  align-items: center;
+
+  height: 19px;
+
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.bss-severity-label strong {
+  margin-left: auto;
+
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Data-viz colors — kept fixed across themes, same as chart legends
+   generally do, so severity/type coding stays consistent either way. */
+.bss-dot {
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+  margin-right: 9px;
+}
+
+.bss-dot.critical {
+  background: #f43f56;
+}
+
+.bss-dot.high {
+  background: #ff8f19;
+}
+
+.bss-dot.medium {
+  background: #ffc21d;
+}
+
+.bss-dot.low {
+  background: #4caf7b;
+}
+
+.bss-severity-bar {
+  width: 100%;
+  height: 9px;
+
+  margin-top: 7px;
+
+  background: var(--border);
+  border-radius: 6px;
+
+  overflow: hidden;
+}
+
+.bss-severity-fill {
+  height: 100%;
+  border-radius: 6px;
+}
+
+.critical-fill {
+  background: #f43f56;
+}
+
+.high-fill {
+  background: #ff8f19;
+}
+
+.medium-fill {
+  background: #ffc21d;
+}
+
+.low-fill {
+  background: #4caf7b;
+}
+
+/* =========================================
+   RIGHT - OVERALL BUG TYPES
+========================================= */
+
+.bss-types-card {
+  height: 100%;
+  min-height: 0;
+
+  padding: 18px 24px;
+
+  box-sizing: border-box;
+}
+
+/*
+   Donut on top
+   Legend below donut
+*/
+.bss-types-content {
+  width: 100%;
+  height: calc(100% - 25px);
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+}
+
+/* =========================================
+   BIG DONUT
+========================================= */
+
+.bss-donut-area {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bss-donut {
+  width: 175px;
+  height: 175px;
+  min-width: 175px;
+
+  border-radius: 50%;
+
+  background: conic-gradient(
+    #f43f56 0% 20%,
+    #ff981b 20% 50%,
+    #398fe8 50% 75%,
+    #8d4de8 75% 100%
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bss-donut-center {
+  width: 100px;
+  height: 100px;
+
+  background: var(--surface);
+  border-radius: 50%;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  transition: background 0.25s var(--ease);
+}
+
+.bss-donut-center span {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.bss-donut-center strong {
+  margin-top: 4px;
+
+  color: var(--text);
+  font-size: 24px;
+  line-height: 27px;
+}
+
+/* =========================================
+   TYPE LEGEND
+   BELOW DONUT
+========================================= */
+
+.bss-type-legend {
+  width: 100%;
+  max-width: 390px;
+
+  margin-top: 25px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding: 0;
+}
+
+.bss-legend-row {
+  display: grid;
+
+  grid-template-columns: 10px 1fr auto;
+
+  align-items: center;
+
+  column-gap: 8px;
+
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.bss-legend-row strong {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.bss-legend-dot {
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  display: inline-block;
+}
+
+.bss-legend-dot.crash {
+  background: #f43f56;
+}
+
+.bss-legend-dot.logical {
+  background: #ff981b;
+}
+
+.bss-legend-dot.performance {
+  background: #398fe8;
+}
+
+.bss-legend-dot.ui {
+  background: #8d4de8;
+}
+
+/* =========================================
+   FILE SUMMARY CARD
+   Appears BELOW first-screen section
+   and is reached by scrolling.
+========================================= */
+
+.bss-file-summary-card {
+  width: 100%;
+
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  box-shadow: var(--shadow-sm);
+
+  overflow: hidden;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+/* =========================================
+   FILE SUMMARY HEADING
+========================================= */
+
+.bss-file-summary-heading {
+  padding: 14px 16px 11px 16px;
+}
+
+.bss-file-summary-heading h2 {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bss-file-summary-heading p {
+  margin: 3px 0 0 0;
+
+  color: var(--text-muted);
+
+  font-size: 8px;
+}
+
+/* =========================================
+   FILE TABLE
+========================================= */
+
+.bss-file-table {
+  margin: 0 12px 12px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   TABLE HEADER
+========================================= */
+
+.bss-file-header {
+  min-height: 36px;
+
+  display: grid;
+
+  grid-template-columns: 20% 40% 40%;
+
+  align-items: center;
+
+  background: var(--surface-2);
+
+  color: var(--text-secondary);
+
+  font-size: 9px;
+  font-weight: 700;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.bss-file-header > div {
+  padding: 0 12px;
+}
+
+/* =========================================
+   FILE ROW
+========================================= */
+
+.bss-file-row {
+  min-height: 72px;
+
+  display: grid;
+
+  grid-template-columns: 20% 40% 40%;
+
+  align-items: center;
+
+  border-bottom: 1px solid var(--border);
+
+  background: var(--surface);
+  transition: background 0.2s var(--ease);
+}
+
+.bss-file-row:hover {
+  background: var(--surface-2);
+}
+
+.bss-file-row:last-child {
+  border-bottom: none;
+}
+
+.bss-file-row > div {
+  min-width: 0;
+
+  padding: 8px 12px;
+
+  box-sizing: border-box;
+}
+
+/* =========================================
+   FILE NAME
+========================================= */
+
+.bss-file-name {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  color: var(--text);
+
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.bss-file-icon {
+  width: 26px;
+  height: 26px;
+
+  border-radius: 4px;
+
+  background: var(--primary);
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 12px;
+
+  flex-shrink: 0;
+}
+
+/* =========================================
+   SEVERITY DISTRIBUTION
+========================================= */
+
+.bss-severity-distribution {
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+}
+
+.bss-mini-severity-bar {
+  width: 175px;
+  max-width: calc(100% - 35px);
+
+  height: 8px;
+
+  display: flex;
+
+  overflow: hidden;
+
+  border-radius: 6px;
+
+  background: var(--border);
+}
+
+.bss-mini-severity-bar span {
+  height: 100%;
+}
+
+.mini-critical {
+  background: #f43f56;
+}
+
+.mini-high {
+  background: #ff981b;
+}
+
+.mini-medium {
+  background: #ffc21d;
+}
+
+.mini-low {
+  background: #4caf7b;
+}
+
+.bss-severity-distribution strong {
+  color: var(--text-secondary);
+
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* =========================================
+   BUG TYPE DISTRIBUTION
+========================================= */
+
+.bss-file-type-distribution {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+}
+
+/* =========================================
+   MINI DONUT
+========================================= */
+
+.bss-mini-donut {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+
+  border-radius: 50%;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bss-mini-donut::after {
+  content: "";
+
+  width: 31px;
+  height: 31px;
+
+  background: var(--surface);
+
+  border-radius: 50%;
+
+  position: absolute;
+}
+
+/* =========================================
+   MINI LEGEND
+========================================= */
+
+.bss-mini-legend {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+  width: 140px;
+}
+
+.bss-mini-legend > div {
+  display: grid;
+
+  grid-template-columns: 8px 1fr auto;
+
+  align-items: center;
+
+  column-gap: 5px;
+
+  color: var(--text-secondary);
+
+  font-size: 8px;
+
+  line-height: 10px;
+}
+
+.bss-mini-legend strong {
+  color: var(--text-secondary);
+
+  font-size: 8px;
+
+  font-weight: 600;
+}
+
+/* =========================================
+   LARGE DESKTOP
+========================================= */
+
+@media (min-width: 1200px) {
+
+  .bss-page {
+    padding: 10px 16px 35px 16px;
+  }
+
+  .bss-page-heading {
+    margin-bottom: 15px;
+  }
+
+  .bss-page-heading h1 {
+    font-size: 17px;
+  }
+
+  .bss-page-heading p {
+    font-size: 9px;
+  }
+
+  .bss-top-cards {
+    grid-template-columns: 0.70fr 1.60fr;
+
+    gap: 14px;
+
+    height: calc(90vh - 72px);
+  }
+
+  .bss-severity-card {
+    padding: 20px 22px;
+  }
+
+  .bss-types-card {
+    padding: 20px 28px;
+  }
+
+  .bss-card h2 {
+    font-size: 13px;
+  }
+
+  .bss-donut {
+    width: 200px;
+    height: 200px;
+    min-width: 200px;
+  }
+
+  .bss-donut-center {
+    width: 108px;
+    height: 108px;
+  }
+
+  .bss-donut-center span {
+    font-size: 11px;
+  }
+
+  .bss-donut-center strong {
+    font-size: 26px;
+    line-height: 30px;
+  }
+
+  .bss-type-legend {
+    max-width: 430px;
+  }
+
+  .bss-legend-row {
+    font-size: 11px;
+  }
+
+  .bss-legend-row strong {
+    font-size: 11px;
+  }
+
+  .bss-file-row {
+    min-height: 78px;
+  }
+
+  .bss-file-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bss-mini-donut {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+  }
+
+  .bss-mini-donut::after {
+    width: 33px;
+    height: 33px;
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+
+  .bss-top-cards {
+    grid-template-columns: 0.72fr 1.28fr;
+
+    height: calc(100vh - 90px);
+
+    min-height: 500px;
+  }
+
+  .bss-donut {
+    width: 145px;
+    height: 145px;
+    min-width: 145px;
+  }
+
+  .bss-donut-center {
+    width: 84px;
+    height: 84px;
+  }
+
+  .bss-type-legend {
+    max-width: 300px;
+  }
+
+  .bss-file-summary-card {
+    overflow-x: auto;
+  }
+
+  .bss-file-table {
+    min-width: 850px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+
+  .bss-page {
+    padding: 10px 9px 25px 9px;
+  }
+
+  .bss-page-heading h1 {
+    font-size: 15px;
+  }
+
+  .bss-page-heading p {
+    font-size: 8px;
+  }
+
+  /*
+     On small screens cards stack.
+     Desktop first-screen behavior remains unchanged.
+  */
+  .bss-top-cards {
+    grid-template-columns: 1fr;
+
+    height: auto;
+    min-height: auto;
+  }
+
+  .bss-severity-card,
+  .bss-types-card {
+    height: auto;
+    min-height: 420px;
+  }
+
+  .bss-donut {
+    width: 145px;
+    height: 145px;
+    min-width: 145px;
+  }
+
+  .bss-donut-center {
+    width: 84px;
+    height: 84px;
+  }
+
+  .bss-file-summary-card {
+    overflow-x: auto;
+  }
+
+  .bss-file-table {
+    min-width: 850px;
+  }
+}

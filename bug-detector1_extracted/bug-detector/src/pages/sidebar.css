@@ -1,0 +1,314 @@
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* MAIN LAYOUT */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  height: 100vh;
+  background: linear-gradient(180deg, var(--sidebar-start), var(--sidebar-end));
+  color: white;
+  padding: 20px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 300;
+  transition: transform 0.3s var(--ease), background 0.25s var(--ease);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-close-btn,
+.sidebar-toggle-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  transition: background 0.15s var(--ease);
+}
+
+.sidebar-toggle-btn:hover,
+.sidebar-close-btn:hover {
+  background: var(--surface-2);
+}
+
+/* RIGHT SIDE */
+.main-area {
+  margin-left: 230px;
+  width: calc(100% - 230px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOPBAR (FIXED INSIDE RIGHT AREA) */
+.topbar {
+  min-height: 70px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-left {
+  min-width: 0;
+  flex: 1 1 auto;
+  /* No overflow:hidden here — .topbar-title truncates on its own, and this
+     box also hosts the ProjectSwitcher's dropdown, which must be allowed
+     to render outside this box's edges instead of being clipped. */
+}
+
+.topbar-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* Icons must always stay on the same line as the title, never drop below
+   it — the title truncates first instead. */
+.topbar-user {
+  flex-shrink: 0;
+}
+
+.topbar-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
+}
+
+.topbar-icon-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+/* CONTENT */
+.content {
+  flex: 1;              /* takes remaining space */
+  overflow-y: auto;     /* scroll sirf content me hoga */
+  overflow-x: hidden;
+  background: var(--bg);
+  padding: 20px;        /* optional but makes UI clean */
+  min-width: 0;         /* let flex children shrink instead of overflowing */
+}
+
+/* LOGO */
+.sidebar-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  object-fit: cover;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.logo span {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* MENU */
+.menu-item {
+  position: relative;
+  padding: 12px 15px;
+  margin: 4px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--sidebar-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.15s var(--ease);
+}
+
+.menu-item svg {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.menu-item.active {
+  background: linear-gradient(90deg, var(--primary), #00c6ff);
+  color: white;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.menu-item.active::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: #ffffff;
+}
+
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.menu-badge {
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 7px;
+  line-height: 1.6;
+}
+
+.menu-item-bugplus {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.1));
+  color: #fbbf24;
+}
+
+.menu-item-bugplus.active {
+  background: linear-gradient(90deg, var(--primary), #00c6ff);
+  color: white;
+}
+
+.logout {
+  margin-top: 20px;
+  margin-bottom: 4px;
+  color: #ff8080;
+}
+
+.logout:hover {
+  background: rgba(248, 113, 113, 0.14);
+  color: #ffb3b3;
+}
+
+/* ================= RESPONSIVE ================= */
+/* iPad and below: sidebar becomes an off-canvas drawer instead of pushing
+   content over — every page keeps its full width, no horizontal squeeze. */
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 250px;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close-btn {
+    display: flex;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 250;
+    animation: sidebar-fade-in 0.2s var(--ease);
+  }
+
+  .sidebar-toggle-btn {
+    display: flex;
+  }
+
+  .main-area {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@keyframes sidebar-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 10px 14px;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+  }
+
+  .content {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar-user {
+    gap: 8px !important;
+  }
+}

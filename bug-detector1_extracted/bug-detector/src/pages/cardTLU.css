@@ -1,0 +1,808 @@
+/* =========================================================
+   TOTAL LOGS UPLOADED
+   Bug Detector UI
+   ========================================================= */
+
+.tlu-page {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--text);
+}
+
+/* ================= PAGE HEADER ================= */
+
+.tlu-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.tlu-page-header h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.tlu-page-header p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+
+.tlu-upload-btn {
+  border: none;
+  background: linear-gradient(90deg, var(--primary), #00b7f1);
+  color: white;
+  height: 42px;
+  width: 130px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(22, 140, 255, 0.18);
+  transition: 0.2s ease;
+}
+
+.tlu-upload-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(22, 140, 255, 0.25);
+}
+
+/* ================= TOOLBAR ================= */
+
+.tlu-toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* SEARCH */
+
+.tlu-search-box {
+  height: 32px;
+  flex: 1;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.tlu-search-icon {
+  color: var(--text-muted);
+  font-size: 22px;
+  margin-left: 10px;
+}
+
+.tlu-search-box input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  padding: 0 30px 0 8px;
+  font-size: 12px;
+  box-sizing: border-box;
+  margin-top: auto;
+}
+
+.tlu-search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.tlu-clear-search {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 9px;
+}
+
+/* FILTER */
+
+.tlu-filter {
+  height: 32px;
+  min-width: 94px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.tlu-filter select {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  padding: 0 25px 0 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.tlu-filter > svg {
+  position: absolute;
+  right: 9px;
+  color: var(--text-muted);
+  font-size: 7px;
+  pointer-events: none;
+}
+
+/* ================= TABLE CARD ================= */
+
+.tlu-table-card {
+  width: 100%;
+  background: var(--surface);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow: visible;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+/* ================= TABLE ================= */
+
+.tlu-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tlu-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.tlu-table thead {
+  background: var(--surface-2);
+}
+
+.tlu-table th {
+  height: 34px;
+  padding: 0 9px;
+  text-align: left;
+  font-size: 16px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tlu-table td {
+  height: 44px;
+  padding: 0 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.tlu-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tlu-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.tlu-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* COLUMN WIDTHS */
+
+.tlu-table th:nth-child(1),
+.tlu-table td:nth-child(1) {
+  width: 25%;
+}
+
+.tlu-table th:nth-child(2),
+.tlu-table td:nth-child(2) {
+  width: 12%;
+}
+
+.tlu-table th:nth-child(3),
+.tlu-table td:nth-child(3) {
+  width: 24%;
+}
+
+.tlu-table th:nth-child(4),
+.tlu-table td:nth-child(4) {
+  width: 14%;
+}
+
+.tlu-table th:nth-child(5),
+.tlu-table td:nth-child(5) {
+  width: 16%;
+}
+
+.tlu-table th:nth-child(6),
+.tlu-table td:nth-child(6) {
+  width: 9%;
+}
+
+/* ================= FILE NAME ================= */
+
+.tlu-file-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tlu-file-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tlu-file-name:hover span {
+  color: var(--primary);
+}
+
+/* ================= FILE ICON ================= */
+
+.file-icon {
+  width: 18px;
+  height: 21px;
+  flex: 0 0 18px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 9px;
+  position: relative;
+}
+
+/* small folded-corner effect */
+
+.file-icon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 5px solid rgba(255, 255, 255, 0.85);
+  border-left: 5px solid transparent;
+}
+
+.log-icon {
+  background: #273b59;
+}
+
+.txt-icon {
+  background: #59a8d8;
+}
+
+.zip-icon {
+  background: #263e63;
+}
+
+.python-icon {
+  background: #f4b640;
+}
+
+.js-icon {
+  background: #ff711f;
+}
+
+.sql-icon {
+  background: #6d35c5;
+}
+
+/* ================= TYPE ================= */
+
+.tlu-file-type {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* ================= DATE ================= */
+
+.tlu-date {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ================= SIZE ================= */
+
+.tlu-size {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ================= STATUS ================= */
+
+.tlu-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 17px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ================= ACTIONS ================= */
+
+.tlu-actions-cell {
+  position: relative;
+  text-align: center;
+}
+
+.tlu-actions-btn {
+  width: 25px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-weight: bolder;
+}
+
+.tlu-actions-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tlu-action-menu {
+  position: absolute;
+  right: 8px;
+  top: 35px;
+  width: 145px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 5px;
+  z-index: 200;
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+}
+
+.tlu-action-menu button {
+  width: 100%;
+  height: 29px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  text-align: left;
+ font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tlu-action-menu button:hover {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.tlu-action-menu .delete-action {
+  color: var(--danger);
+}
+
+.tlu-action-menu .delete-action:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ================= TOAST ================= */
+
+.tlu-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  animation: tlu-toast-in 0.25s ease;
+}
+
+@keyframes tlu-toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ================= MODAL ================= */
+
+.tlu-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: tlu-fade-in 0.2s ease;
+}
+
+.tlu-modal {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 24px;
+  width: 360px;
+  max-width: 90vw;
+  box-shadow: var(--shadow-lg);
+  animation: tlu-modal-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tlu-modal h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.tlu-modal-text {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.tlu-modal input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  margin-bottom: 18px;
+  box-sizing: border-box;
+}
+
+.tlu-assign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.tlu-assign-option {
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.tlu-assign-option:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.tlu-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.tlu-modal-cancel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tlu-modal-confirm {
+  background: var(--primary);
+  border: none;
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tlu-modal-danger {
+  background: var(--danger);
+  border: none;
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes tlu-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes tlu-modal-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ================= NO RESULTS ================= */
+
+.tlu-no-results {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.tlu-no-results svg {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.tlu-no-results h3 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tlu-no-results p {
+  margin: 5px 0 0;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* ================= MOBILE ================= */
+
+.tlu-mobile-list {
+  display: none;
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .tlu-page-header h1 {
+    font-size: 17px;
+  }
+
+  .tlu-table {
+    min-width: 700px;
+  }
+
+  .tlu-table th,
+  .tlu-table td {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 650px) {
+
+  .tlu-page-header {
+    align-items: center;
+  }
+
+  .tlu-page-header h1 {
+    font-size: 17px;
+  }
+
+  .tlu-page-header p {
+    font-size: 9px;
+  }
+
+  .tlu-upload-btn {
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .tlu-upload-btn span {
+    display: none;
+  }
+
+  .tlu-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .tlu-search-box {
+    width: 100%;
+    flex: 100%;
+  }
+
+  .tlu-filter {
+    flex: 1;
+  }
+
+  .tlu-table-wrapper {
+    display: none;
+  }
+
+  .tlu-mobile-list {
+    display: block;
+  }
+
+  .tlu-mobile-file {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .tlu-mobile-file:last-child {
+    border-bottom: none;
+  }
+
+  .tlu-mobile-file-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .tlu-mobile-file-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .tlu-mobile-file-info h4 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tlu-mobile-file-info p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 8px;
+  }
+
+  .tlu-mobile-action {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    width: 27px;
+    height: 27px;
+    cursor: pointer;
+    flex: 0 0 27px;
+  }
+
+  .tlu-mobile-file-bottom {
+    margin-top: 10px;
+    padding-left: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 8px;
+  }
+
+  .tlu-mobile-menu {
+    margin-top: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px;
+  }
+
+  .tlu-mobile-menu button {
+    width: 100%;
+    height: 34px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 0 10px;
+    font-size: 9px;
+    color: var(--text);
+    border-radius: 5px;
+  }
+
+  .tlu-mobile-menu button:hover {
+    background: var(--primary-soft);
+  }
+
+  .tlu-mobile-menu .delete-action {
+    color: var(--danger);
+  }
+
+  .tlu-mobile-empty {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-muted);
+  }
+
+  .tlu-mobile-empty svg {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .tlu-mobile-empty h3 {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .tlu-mobile-empty p {
+    font-size: 9px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 400px) {
+
+  .tlu-page-header {
+    margin-bottom: 14px;
+  }
+
+  .tlu-page-header h1 {
+    font-size: 16px;
+  }
+
+  .tlu-filter {
+    min-width: 0;
+  }
+
+  .tlu-mobile-file-info h4 {
+    max-width: 190px;
+  }
+}
