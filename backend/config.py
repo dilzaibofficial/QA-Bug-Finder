@@ -36,4 +36,31 @@ SMTP_USER = os.environ.get("SMTP_USER", "")
 SMTP_PASS = os.environ.get("SMTP_PASS", "")
 SMTP_FROM = os.environ.get("SMTP_FROM", "") or SMTP_USER
 
+def _env_int(name, default):
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+# ── Claude-powered features (AI Bug Fixer + Buggy Bot) ─────────────────────────
+# Both default to the cheapest current model. If fixes aren't good enough on
+# hard bugs, set CLAUDE_FIX_MODEL=claude-sonnet-5-5 on Render — no code change.
+CLAUDE_FIX_MODEL = os.environ.get("CLAUDE_FIX_MODEL", "claude-haiku-5-5")
+CLAUDE_BOT_MODEL = os.environ.get("CLAUDE_BOT_MODEL", "claude-haiku-5-5")
+
+# AI Bug Fixer credit guards — every limit is an env override.
+AI_FIX_MAX_FILES   = _env_int("AI_FIX_MAX_FILES", 30)        # files per job
+AI_FIX_MAX_LINES   = _env_int("AI_FIX_MAX_LINES", 1500)      # larger files are skipped
+AI_FIX_MAX_BYTES   = _env_int("AI_FIX_MAX_BYTES", 120_000)
+AI_FIX_DAILY_FILES = _env_int("AI_FIX_DAILY_FILES", 80)      # per user per UTC day
+AI_FIX_WORKERS     = _env_int("AI_FIX_WORKERS", 3)           # parallel files per job
+AI_FIX_BACKUP_DIR  = os.path.join(UPLOAD_DIR, "_ai_fix_backups")
+
+# Buggy Bot credit guards. The bot is public (no login), so it is rate limited.
+BOT_PER_MINUTE   = _env_int("BOT_PER_MINUTE", 10)            # messages / IP / minute
+BOT_AI_PER_DAY   = _env_int("BOT_AI_PER_DAY", 40)            # Claude calls / IP / day
+BOT_AI_DAILY_CAP = _env_int("BOT_AI_DAILY_CAP", 3000)        # Claude calls / day, all visitors
+BOT_MAX_REPLY_TOKENS = _env_int("BOT_MAX_REPLY_TOKENS", 450)
+
 os.makedirs(UPLOAD_DIR, exist_ok=True)

@@ -64,7 +64,10 @@ We use the information above strictly to operate the Platform: running the ML bu
 - Help & Support conversations are intended to be reviewed by the Platform's administrators to provide support.
 
 4. THIRD-PARTY PROCESSING
-If Claude AI–enhanced analysis is turned on in Settings, the specific bug details for that analysis are sent to Anthropic's Claude API to generate a richer explanation and suggested fix. No data is sent to any third party unless this mode is explicitly enabled.
+No data is sent to any third party unless you use one of the Claude-powered features, which send the content described below to Anthropic's Claude API:
+- Claude AI–enhanced analysis (Settings): the specific bug details for that analysis.
+- AI Bug Fixer (Bug Plus): the source code of the files you choose to fix.
+- Buggy Bot (sign-in / sign-up chat assistant): the messages you type to it, and the name you give it. Do not paste secrets into the chat.
 
 5. DATA RETENTION
 Your data is retained until you delete it. Deleting a file first moves it to Deleted Files (recoverable); permanently deleting it, or emptying the trash, removes the file, its analysis and its bug records from our systems.

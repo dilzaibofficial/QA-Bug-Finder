@@ -128,7 +128,7 @@ def create_checkout_session():
                     "unit_amount": int(round(amount * 100)),
                     "product_data": {
                         "name": f"Bug Plus — {plan['label']}",
-                        "description": "Unlimited projects + Claude AI enhanced analysis",
+                        "description": "Unlimited projects + Claude AI enhanced analysis + AI Bug Fixer",
                     },
                 },
                 "quantity": 1,

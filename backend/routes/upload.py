@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, send_file
 from datetime import datetime
 from pathlib import Path
-import os, sys, uuid, shutil, zipfile, tempfile, io
+import os, re, sys, uuid, shutil, zipfile, tempfile, io
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "..", "model_training"))
@@ -257,6 +257,39 @@ def _canonical_unzip_dir(rec):
     return os.path.join(config.UPLOAD_DIR, f"{Path(rec['saved_as']).stem}_unzipped")
 
 
+def _working_copy_path(rec, member):
+    """Absolute path of a zip member's working copy, or None if it was never extracted."""
+    base = os.path.abspath(_canonical_unzip_dir(rec))
+    p = os.path.abspath(os.path.join(base, *member.split("/")))
+    return p if p.startswith(base + os.sep) and os.path.isfile(p) else None
+
+
+def _zip_with_working_copy(rec):
+    """
+    A zip upload's archive on disk is the pristine original, while edits (the
+    in-app editor, the AI Bug Fixer) are saved to the extracted working copy.
+    Build a fresh zip that merges the two so "Download" returns the CURRENT
+    code. Returns a BytesIO, or None if nothing differs (serve the original).
+    """
+    out, changed = io.BytesIO(), False
+    with zipfile.ZipFile(rec["file_path"], "r") as zin, \
+         zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = None if info.is_dir() else zin.read(info)
+            if data is not None:
+                work = _working_copy_path(rec, info.filename)
+                if work:
+                    with open(work, "rb") as fh:
+                        current = fh.read()
+                    if current != data:
+                        data, changed = current, True
+            zout.writestr(info, data if data is not None else b"")
+    if not changed:
+        return None
+    out.seek(0)
+    return out
+
+
 def _resolve_edit_path(rec, upload_id, req_path):
     """
     Resolve (abs_path, display_name, error) for a file inside an upload,
@@ -285,6 +318,10 @@ def _resolve_edit_path(rec, upload_id, req_path):
 
             extract_dir  = _canonical_unzip_dir(rec)
             extract_path = os.path.join(extract_dir, *target.split("/"))
+            # A crafted archive entry like "../../x" must never write outside
+            # the working copy (this path is written to by the editor + AI fixer).
+            if not os.path.abspath(extract_path).startswith(os.path.abspath(extract_dir) + os.sep):
+                return None, None, "Invalid file path in archive"
             os.makedirs(os.path.dirname(extract_path), exist_ok=True)
             if not os.path.exists(extract_path):
                 raw = zf.read(target)
@@ -297,21 +334,95 @@ def _resolve_edit_path(rec, upload_id, req_path):
         return os.path.abspath(file_path), rec["filename"], None
 
 
+# Folders we never bundle when a whole folder is uploaded (dependencies, build
+# output, VCS/IDE metadata) — they'd bloat the zip and the analysis for nothing.
+_JUNK_DIRS = {"node_modules", ".git", "__pycache__", "venv", ".venv", "dist", "build",
+              "__macosx", ".idea", ".vscode", ".next", "target", "obj"}
+_MAX_BUNDLE_FILES = 500
+
+
+def _clean_rel_path(p):
+    """Browser-supplied relative path -> safe 'a/b/c.py', or None if it tries to escape."""
+    p = re.sub(r"^[A-Za-z]:", "", (p or "").replace("\\", "/"))
+    parts = [x for x in p.split("/") if x not in ("", ".")]
+    if not parts or ".." in parts:
+        return None
+    return "/".join(parts)
+
+
+def _bundle_to_zip(files, paths):
+    """
+    Pack several uploaded files (a picked folder, or a multi-selection) into
+    ONE zip, so every downstream feature (tree, viewer, history, AI Bug Fixer)
+    keeps working on a single 'upload'.
+    Returns (zip_path, zip_name, info) or raises ValueError(user message).
+    """
+    entries, skipped, used = [], 0, set()
+    for i, f in enumerate(files):
+        rel = _clean_rel_path(paths[i] if i < len(paths) else f.filename)
+        parts = rel.split("/") if rel else []
+        ext = Path(rel).suffix.lower() if rel else ""
+        if (not rel or ext == ".zip" or ext not in config.ALLOWED_EXT
+                or any(p.lower() in _JUNK_DIRS or p.startswith(".") for p in parts[:-1])):
+            skipped += 1
+            continue
+        n, stem, suffix = 2, rel[:-len(ext)], ext
+        while rel.lower() in used:          # same file name picked from two folders
+            rel = f"{stem} ({n}){suffix}"
+            n += 1
+        used.add(rel.lower())
+        entries.append((rel, f))
+
+    if not entries:
+        raise ValueError("No supported code files found in your selection. Supported: "
+                         + ", ".join(sorted(config.ALLOWED_EXT - {'.zip'})))
+    if len(entries) > _MAX_BUNDLE_FILES:
+        raise ValueError(f"Too many files ({len(entries)}). Please select at most {_MAX_BUNDLE_FILES}, or upload a .zip.")
+
+    roots = {rel.split("/")[0] for rel, _ in entries}
+    in_folder = all("/" in rel for rel, _ in entries)
+    zip_name = (roots.pop() if in_folder and len(roots) == 1 else "selected-files") + ".zip"
+    zip_path = os.path.join(config.UPLOAD_DIR, f"{uuid.uuid4().hex}_{zip_name}")
+
+    total, limit = 0, config.MAX_FILE_MB * 1024 * 1024
+    try:
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for rel, f in entries:
+                data = f.stream.read()
+                total += len(data)
+                if total > limit:
+                    raise ValueError(f"Selection too large (max {config.MAX_FILE_MB}MB)")
+                zf.writestr(rel, data)
+    except Exception:
+        if os.path.exists(zip_path):
+            os.remove(zip_path)
+        raise
+    return zip_path, zip_name, {"total": len(files), "kept": len(entries), "skipped": skipped}
+
+
 # ── POST /api/upload ─────────────────────────────────────────────────────────
+# One file ("file"), or a folder / several files ("files" + parallel "paths"
+# holding each one's relative path) which get bundled into a single zip.
 @upload_bp.route("", methods=["POST"])
 def upload_file():
-    if "file" not in request.files:
-        return jsonify({"error": "No file provided"}), 400
-
-    file      = request.files["file"]
     user_id   = request.form.get("user_id", "demo_user")
     team_id   = request.form.get("team_id") or None
     use_claude = request.form.get("use_claude", "false").lower() == "true"
 
-    if not file.filename:
-        return jsonify({"error": "Empty filename"}), 400
-    if not _allowed(file.filename):
-        return jsonify({"error": f"File type not supported. Use: {', '.join(config.ALLOWED_EXT)}"}), 400
+    file   = request.files.get("file")
+    multi  = [f for f in request.files.getlist("files") if f and f.filename]
+    paths  = request.form.getlist("paths")
+    # A single loose file (not from a folder) is just a normal single upload.
+    if not file and len(multi) == 1 and "/" not in (_clean_rel_path(paths[0] if paths else multi[0].filename) or ""):
+        file, multi = multi[0], []
+    if not file and not multi:
+        return jsonify({"error": "No file provided"}), 400
+
+    if file:
+        if not file.filename:
+            return jsonify({"error": "Empty filename"}), 400
+        if not _allowed(file.filename):
+            return jsonify({"error": f"File type not supported. Use: {', '.join(config.ALLOWED_EXT)}"}), 400
 
     db = get_db()
     if team_id:
@@ -319,10 +430,19 @@ def upload_file():
         if not is_team_member(db, user_id, team_id):
             return jsonify({"error": "You are not a member of that project"}), 403
 
-    # Save file
-    safe_name   = f"{uuid.uuid4().hex}_{file.filename}"
-    save_path   = os.path.join(config.UPLOAD_DIR, safe_name)
-    file.save(save_path)
+    # Save file (or bundle the selected folder/files into one zip)
+    bundle_info = None
+    if multi:
+        try:
+            save_path, filename, bundle_info = _bundle_to_zip(multi, paths)
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+        safe_name = os.path.basename(save_path)
+    else:
+        filename  = getattr(file, "filename")
+        safe_name = f"{uuid.uuid4().hex}_{filename}"
+        save_path = os.path.join(config.UPLOAD_DIR, safe_name)
+        file.save(save_path)
 
     file_size = os.path.getsize(save_path)
     if file_size > config.MAX_FILE_MB * 1024 * 1024:
@@ -335,11 +455,11 @@ def upload_file():
     upload_doc = {
         "user_id"    : user_id,
         "team_id"    : team_id,
-        "filename"   : file.filename,
+        "filename"   : filename,
         "saved_as"   : safe_name,
         "file_path"  : save_path,
         "file_size"  : file_size,
-        "file_type"  : Path(file.filename).suffix.upper().lstrip("."),
+        "file_type"  : Path(filename).suffix.upper().lstrip("."),
         "upload_date": datetime.utcnow().isoformat(),
         "analysis_id": analysis_id,
         "status"     : "uploaded",
@@ -353,7 +473,7 @@ def upload_file():
         "upload_id"   : upload_id,
         "user_id"     : user_id,
         "team_id"     : team_id,
-        "filename"    : file.filename,
+        "filename"    : filename,
         "start_time"  : datetime.utcnow().isoformat(),
         "status"      : "queued",
         "total_bugs"  : 0,
@@ -362,7 +482,7 @@ def upload_file():
 
     # Run analysis (synchronous for now)
     try:
-        total, critical = _run_analysis(save_path, file.filename, analysis_id, use_claude)
+        total, critical = _run_analysis(save_path, filename, analysis_id, use_claude)
         progress = 75 if total > 0 else 100
 
         # Save to history
@@ -371,8 +491,8 @@ def upload_file():
             "team_id"        : team_id,
             "upload_id"      : upload_id,
             "analysis_id"    : analysis_id,
-            "filename"       : file.filename,
-            "file_type"      : Path(file.filename).suffix.upper().lstrip("."),
+            "filename"       : filename,
+            "file_type"      : Path(filename).suffix.upper().lstrip("."),
             "file_path"      : f"/uploads/{safe_name}",
             "file_size"      : file_size,
             "analyzed_on"    : datetime.utcnow().isoformat(),
@@ -386,9 +506,10 @@ def upload_file():
             "message"     : "File uploaded and analyzed successfully",
             "upload_id"   : upload_id,
             "analysis_id" : analysis_id,
-            "filename"    : file.filename,
+            "filename"    : filename,
             "total_bugs"  : total,
             "critical_bugs": critical,
+            "bundle"      : bundle_info,   # set when a folder / several files were zipped
         }), 200
 
     except Exception as e:
@@ -407,11 +528,12 @@ def get_status(analysis_id):
 
 
 def _bug_counts_by_file(db, analysis_id):
-    """basename -> bug count, for annotating a file tree."""
+    """basename -> UNRESOLVED bug count, for annotating a file tree."""
     counts = {}
     if not analysis_id:
         return counts
-    for b in db.bugs.find({"analysis_id": analysis_id}, {"file": 1}):
+    # Fixed / Closed bugs are resolved — they no longer count as a problem in this file.
+    for b in db.bugs.find({"analysis_id": analysis_id, "status": {"$nin": ["Fixed", "Close"]}}, {"file": 1}):
         key = Path(b.get("file", "")).name
         counts[key] = counts.get(key, 0) + 1
     return counts
@@ -617,13 +739,21 @@ def reanalyze_file(upload_id):
             fh.write(content)
 
         basename = Path(display_name).name
-        bugs_before = db.bugs.count_documents({"analysis_id": analysis_id, "file": basename})
+        unresolved = {"$nin": ["Fixed", "Close"]}
+        bugs_before = db.bugs.count_documents({"analysis_id": analysis_id, "file": basename, "status": unresolved})
 
         from predictor import BugPredictor
         raw_bugs = BugPredictor().analyze_file(abs_path)
 
         db.bugs.delete_many({"analysis_id": analysis_id, "file": basename})
-        new_bugs = _persist_bug_docs(db, analysis_id, raw_bugs, abs_path, use_claude=False)
+        _persist_bug_docs(db, analysis_id, raw_bugs, abs_path, use_claude=False)
+
+        # The ML model only looks at code metrics, so it can re-flag code the AI Bug Fixer
+        # already reviewed. If this exact content was AI-reviewed, keep that verdict.
+        from routes.ai_fix import reapply_ai_reviews
+        reapply_ai_reviews(db, rec, analysis_id)
+        new_bugs = [dict(b, _id=str(b["_id"])) for b in db.bugs.find({"analysis_id": analysis_id, "file": basename})]
+        open_after = sum(1 for b in new_bugs if b.get("status") not in ("Fixed", "Close"))
 
         total_bugs    = db.bugs.count_documents({"analysis_id": analysis_id})
         critical_bugs = db.bugs.count_documents({"analysis_id": analysis_id, "severity": "Critical"})
@@ -635,12 +765,15 @@ def reanalyze_file(upload_id):
         }})
 
         _log_activity(db, upload_id, analysis_id, user_id, user_name, "reanalyze_file",
-                      basename, bugs_before, len(new_bugs), total_bugs, critical_bugs)
+                      basename, bugs_before, open_after, total_bugs, critical_bugs)
+
+        from db import notify_bugs_changed
+        notify_bugs_changed(db, rec.get("user_id"), rec.get("team_id"), upload_id, "reanalyze")
 
         return jsonify({
             "bugs"         : new_bugs,
             "bugs_before"  : bugs_before,
-            "bugs_after"   : len(new_bugs),
+            "bugs_after"   : open_after,
             "total_bugs"   : total_bugs,
             "critical_bugs": critical_bugs,
         }), 200
@@ -689,6 +822,10 @@ def reanalyze_upload(upload_id):
         total, critical = _run_analysis(file_path, rec["filename"], new_analysis_id,
                                          use_claude=False, overwrite=False)
 
+        # keep the AI Bug Fixer's verdict for every file whose content it already reviewed
+        from routes.ai_fix import reapply_ai_reviews
+        reapply_ai_reviews(db, rec, new_analysis_id)
+
         # This new run is now "the" analysis for this upload — TLU/History/
         # Reports should all point at it from here on.
         db.uploads.update_one({"_id": ObjectId(upload_id)}, {"$set": {"analysis_id": new_analysis_id}})
@@ -699,6 +836,9 @@ def reanalyze_upload(upload_id):
 
         _log_activity(db, upload_id, new_analysis_id, user_id, user_name, "reanalyze_full",
                       None, bugs_before, total, total, critical)
+
+        from db import notify_bugs_changed
+        notify_bugs_changed(db, rec.get("user_id"), rec.get("team_id"), upload_id, "reanalyze")
 
         return jsonify({
             "analysis_id"  : new_analysis_id,
@@ -764,7 +904,13 @@ def download_upload(upload_id):
                             break
                 if not target:
                     return jsonify({"error": "File not found in archive"}), 404
-                raw = zf.read(target)
+                # Prefer the working copy: it holds edits / AI fixes made since upload.
+                work = _working_copy_path(rec, target)
+                if work:
+                    with open(work, "rb") as fh:
+                        raw = fh.read()
+                else:
+                    raw = zf.read(target)
             return send_file(
                 io.BytesIO(raw),
                 as_attachment=True,
@@ -773,6 +919,12 @@ def download_upload(upload_id):
 
         if not os.path.exists(file_path):
             return jsonify({"error": "Original file no longer available"}), 404
+
+        if file_type == "ZIP":
+            merged = _zip_with_working_copy(rec)
+            if merged is not None:   # at least one file was edited / AI-fixed
+                return send_file(merged, as_attachment=True, download_name=rec["filename"],
+                                 mimetype="application/zip")
         return send_file(file_path, as_attachment=True, download_name=rec["filename"])
 
     except Exception as e:

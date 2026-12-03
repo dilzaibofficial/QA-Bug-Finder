@@ -18,6 +18,8 @@ from routes.notes    import notes_bp
 from routes.chat      import chat_bp  # also registers the socket.io event handlers
 from routes.billing   import billing_bp
 from routes.admin     import admin_bp
+from routes.ai_fix    import ai_fix_bp
+from routes.bot       import bot_bp
 
 app = Flask(__name__)
 CORS(app, supports_credentials=True)
@@ -35,6 +37,8 @@ app.register_blueprint(notes_bp,     url_prefix="/api/notes")
 app.register_blueprint(chat_bp,      url_prefix="/api/chat")
 app.register_blueprint(billing_bp,   url_prefix="/api/billing")
 app.register_blueprint(admin_bp,     url_prefix="/api/admin")
+app.register_blueprint(ai_fix_bp,    url_prefix="/api/ai-fix")
+app.register_blueprint(bot_bp,       url_prefix="/api/bot")
 
 
 @app.route("/api/health")

@@ -8,6 +8,12 @@ from db import get_db, scope_query, is_team_member
 history_bp = Blueprint("history", __name__)
 
 
+def _drop_ai_fix_data(db, upload_id):
+    """Permanently deleting a file also removes its AI-fix jobs and backed-up code."""
+    from routes.ai_fix import cleanup_upload
+    cleanup_upload(db, str(upload_id))
+
+
 def _serialize(r):
     r["_id"] = str(r["_id"])
     r.setdefault("filename",     "—")
@@ -132,6 +138,7 @@ def permanent_delete(history_id):
                 if upload and upload.get("file_path") and os.path.exists(upload["file_path"]):
                     os.remove(upload["file_path"])
                 db.uploads.delete_one({"_id": ObjectId(upload_id)})
+                _drop_ai_fix_data(db, upload_id)
             except Exception:
                 pass
 
@@ -172,6 +179,7 @@ def empty_trash():
                     if upload and upload.get("file_path") and os.path.exists(upload["file_path"]):
                         os.remove(upload["file_path"])
                     db.uploads.delete_one({"_id": ObjectId(upload_id)})
+                    _drop_ai_fix_data(db, upload_id)
                 except Exception:
                     pass
             if analysis_id:

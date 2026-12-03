@@ -177,6 +177,16 @@ def update_bug_status(bug_doc_id):
         )
         if result.matched_count == 0:
             return jsonify({"error": "Bug not found"}), 404
+
+        # let every open page (and teammates') pick the new status up live
+        try:
+            from db import notify_bugs_changed
+            bug = db.bugs.find_one({"_id": ObjectId(bug_doc_id)}, {"analysis_id": 1})
+            ana = db.analysis.find_one({"_id": bug.get("analysis_id")}) if bug else None
+            if ana:
+                notify_bugs_changed(db, ana.get("user_id"), ana.get("team_id"), ana.get("upload_id"), "status")
+        except Exception:
+            pass
         return jsonify({"message": "Status updated"}), 200
 
     except Exception as e:

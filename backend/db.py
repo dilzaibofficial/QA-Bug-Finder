@@ -28,6 +28,12 @@ def get_db():
         _db.subscriptions.create_index([("user_id", 1), ("status", 1)])
         _db.file_activity.create_index([("upload_id", 1), ("created_at", -1)])
         _db.password_resets.create_index("email", unique=True)
+        # AI Bug Fixer / Buggy Bot
+        _db.ai_fix_jobs.create_index([("upload_id", 1), ("created_at", -1)])
+        _db.ai_usage.create_index([("user_id", 1), ("day", 1)], unique=True)
+        _db.ai_fix_cache.create_index("created_dt", expireAfterSeconds=60 * 60 * 24 * 30)
+        _db.bot_rate.create_index("expires_dt", expireAfterSeconds=0)
+        _db.ai_reviews.create_index("upload_id")
     return _db
 
 
@@ -43,6 +49,24 @@ def push_notification(db, user_id, ntype, title, message, data=None):
         "read"      : False,
         "created_at": datetime.utcnow().isoformat(),
     })
+
+
+def notify_bugs_changed(db, user_id, team_id, upload_id, kind):
+    """
+    Real-time nudge: tell every open browser tab of the people who can see this
+    upload (the owner + the project's members) that its bug data changed, so
+    Dashboard / Reports / History / File Structure / Code Viewer refetch by
+    themselves — no manual refresh. Never raises (a missed nudge is harmless).
+    """
+    try:
+        from socketio_instance import socketio
+        uids = {user_id} if user_id else set()
+        if team_id:
+            uids |= {m["user_id"] for m in db.team_memberships.find({"team_id": team_id}, {"user_id": 1})}
+        for uid in uids:
+            socketio.emit("bugs_changed", {"upload_id": upload_id, "kind": kind}, room=f"user:{uid}")
+    except Exception as exc:
+        print(f"[bugs_changed] emit failed: {exc!r}")
 
 
 # ── Multi-team helpers ─────────────────────────────────────────────────────
