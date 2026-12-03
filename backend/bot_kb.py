@@ -69,7 +69,7 @@ def _i(*patterns):
 # (intent, patterns, english answer, roman-urdu answer)
 _INTENTS = [
     ("greeting",
-     _i(r"^\s*(hi+|hello+|hey+|hola|salam|assalam[\w\- ]*|aoa|good (morning|evening|afternoon))\b[\s!.?]*$"),
+     _i(r"^\s*(hi+|he+l+o+|hey+|hola|salam|assalam[\w\- ]*|aoa|good (morning|evening|afternoon))\b[\s!.?]*$"),
      "Hi there! I can help with Bug Detector, bugs and code or log files. What would you like to know?",
      "Salam! Main Bug Detector, bugs aur code/log files ke baare mein madad kar sakta hoon. Kya poochna hai?"),
     ("thanks",
@@ -85,7 +85,8 @@ _INTENTS = [
      "I'm Buggy Bot, the assistant for Bug Detector. I answer questions about the app, software bugs and code/log files.",
      "Main Buggy Bot hoon, Bug Detector ka assistant. App, software bugs aur code/log files ke sawalon ke jawab deta hoon."),
     ("what_is",
-     _i(r"\bwhat('?s| is| does)\b.{0,12}\b(bug detector|this (app|site|website|platform|tool)|the (app|platform))\b",
+     _i(r"\bwhat('?s| is| does| can)\b.{0,12}\b(bug detector|this (app|site|website|platform|tool)|the (app|platform))\b",
+        r"^\W*what (all )?(can|do) (you|buggy|this bot)\b.{0,8}\bdo\W*$", r"^\W*what (all )?(can|does) it do\W*$",
         r"\b(about|tell me about|explain)\b.{0,10}\b(bug detector|this (app|site|website|platform))\b",
         r"\b(yeh|ye|ya)\b.{0,15}\b(kya hai|kia hai)\b", r"\bbug detector kya\b"),
      "Bug Detector is an AI-powered QA platform. Upload code, log files, a ZIP or a whole folder; machine-learning models "
