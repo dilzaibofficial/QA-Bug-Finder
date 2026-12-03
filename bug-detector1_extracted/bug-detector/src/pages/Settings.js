@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  FaUserPlus, FaCheck, FaTimes, FaFileAlt, FaPalette, FaHdd, FaShieldAlt, FaFileContract,
-  FaSun, FaMoon,
+  FaUser, FaLock, FaMagic, FaPalette, FaUserPlus, FaFileAlt, FaFileContract, FaShieldAlt,
+  FaCheck, FaTimes, FaSun, FaMoon, FaEye, FaEyeSlash, FaHdd, FaCrown, FaCamera, FaBolt,
+  FaCheckCircle, FaExclamationCircle, FaInbox, FaCircle,
 } from "react-icons/fa";
-import Sidebar from "./Sidebar";
+import Sidebar, { PROFILE_EVENT } from "./Sidebar";
 import VerifiedBadge from "./VerifiedBadge";
 import Avatar from "./Avatar";
 import {
@@ -13,16 +14,19 @@ import {
   getThemePref, setThemePref,
 } from "../api";
 import { applyTheme, getStoredTheme } from "../theme";
-import "./setting.css";
-import "./team.css"; // reuses the .team-upgrade-* overlay styles
+import "./settingsx.css";
 
 const TABS = [
-  { key: "profile",  label: "Profile" },
-  { key: "requests", label: "Team Requests" },
-  { key: "prefs",    label: "All Preferences" },
-  { key: "files",    label: "File Settings" },
-  { key: "theme",    label: "Theme" },
+  { key: "profile",    label: "Profile",       hint: "Name, email & photo",    icon: <FaUser /> },
+  { key: "security",   label: "Security",      hint: "Change your password",   icon: <FaLock /> },
+  { key: "ai",         label: "AI analysis",   hint: "Simple ML or Claude AI", icon: <FaMagic /> },
+  { key: "appearance", label: "Appearance",    hint: "Light or dark theme",    icon: <FaPalette /> },
+  { key: "requests",   label: "Team requests", hint: "Project invitations",    icon: <FaUserPlus /> },
+  { key: "files",      label: "File types",    hint: "What you can upload",    icon: <FaFileAlt /> },
+  { key: "legal",      label: "Legal",         hint: "Terms & privacy",        icon: <FaFileContract /> },
 ];
+const TAB_KEYS = TABS.map((t) => t.key);
+const LEGACY_TABS = { theme: "appearance", prefs: "legal" }; // old ?tab= names
 
 const EXT_LABELS = {
   ".zip": "ZIP Archive", ".java": "Java", ".py": "Python", ".js": "JavaScript",
@@ -30,11 +34,45 @@ const EXT_LABELS = {
   ".c": "C", ".cs": "C#",
 };
 
+/* a small inline status line that is announced to screen readers */
+function Status({ msg }) {
+  if (!msg || !msg.text) return <div className="sx-status" role="status" aria-live="polite" />;
+  return (
+    <div className={`sx-status ${msg.ok ? "is-ok" : "is-bad"}`} role="status" aria-live="polite">
+      {msg.ok ? <FaCheckCircle aria-hidden="true" /> : <FaExclamationCircle aria-hidden="true" />}
+      <span>{msg.text}</span>
+    </div>
+  );
+}
+
+function PasswordField({ id, label, value, onChange, show, onToggle, autoComplete, placeholder }) {
+  return (
+    <div className="sx-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="sx-input-wrap">
+        <input
+          id={id} type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)}
+          autoComplete={autoComplete} placeholder={placeholder}
+        />
+        <button type="button" className="sx-eye" onClick={onToggle} aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}>
+          {show ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Settings() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const userId = localStorage.getItem("user_id") || "";
 
-  const [activeTab, setActiveTab] = useState("profile");
+  const rawTab = params.get("tab") || "profile";
+  const tabFromUrl = LEGACY_TABS[rawTab] || rawTab;
+  const activeTab = TAB_KEYS.includes(tabFromUrl) ? tabFromUrl : "profile";
+  const selectTab = (key) => setParams(key === "profile" ? {} : { tab: key }, { replace: true });
+  const tabRefs = useRef({});
+
   const [isVerified, setIsVerified] = useState(false);
   const [upgradePrompt, setUpgradePrompt] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -42,24 +80,25 @@ function Settings() {
   const avatarInputRef = useRef(null);
 
   const [invites, setInvites] = useState([]);
-  const [invitesLoading, setInvitesLoading] = useState(false);
+  const [invitesLoading, setInvitesLoading] = useState(true);
   const [respondingId, setRespondingId] = useState(null);
 
   const [name, setName]   = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole]   = useState("QA Engineer");
+  const [saved, setSaved] = useState({ name: "", email: "", role: "QA Engineer" });
+  const [profileLoaded, setProfileLoaded] = useState(false);
 
   const [curPass, setCurPass]     = useState("");
   const [newPass, setNewPass]     = useState("");
   const [confirmPass, setConfirm] = useState("");
+  const [showPw, setShowPw]       = useState({ cur: false, next: false, confirm: false });
 
-  const [profileMsg, setProfileMsg] = useState("");
-  const [passMsg, setPassMsg]       = useState("");
-  const [profileOk, setProfileOk]   = useState(true);
-  const [passOk, setPassOk]         = useState(true);
+  const [msgs, setMsgs] = useState({}); // { profile, password, claude, theme } → { ok, text }
+  const [saving, setSaving] = useState(""); // "profile" | "password" | ""
+  const timers = useRef({});
 
   const [claudeMode, setClaudeModeState] = useState(false);
-  const [claudeMsg, setClaudeMsg]        = useState("");
   const [claudeSaving, setClaudeSaving]  = useState(false);
 
   const [fileSupport, setFileSupport] = useState(null);
@@ -68,102 +107,135 @@ function Settings() {
 
   const [themeChoice, setThemeChoice] = useState(getStoredTheme());
   const [themeSaving, setThemeSaving] = useState(false);
-  const [themeMsg, setThemeMsg] = useState("");
-  const [themeOk, setThemeOk] = useState(true);
+
+  const flash = useCallback((area, ok, text, ms = 3500) => {
+    clearTimeout(timers.current[area]);
+    setMsgs((m) => ({ ...m, [area]: { ok, text } }));
+    timers.current[area] = setTimeout(() => setMsgs((m) => ({ ...m, [area]: null })), ms);
+  }, []);
+  useEffect(() => {
+    const t = timers.current;
+    return () => Object.values(t).forEach(clearTimeout);
+  }, []);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) { setProfileLoaded(true); return; }
     getProfile(userId).then((res) => {
       if (!res.error) {
         setName(res.name || "");
         setEmail(res.email || "");
         setRole(res.role || "QA Engineer");
+        setSaved({ name: res.name || "", email: res.email || "", role: res.role || "QA Engineer" });
         setIsVerified(!!res.is_verified);
         setAvatarUrl(res.avatar_url || "");
       }
-    });
+    }).catch(() => {}).finally(() => setProfileLoaded(true));
     getClaudeMode(userId).then((res) => {
       setClaudeModeState(res.claude_mode || false);
       localStorage.setItem("claude_mode", res.claude_mode ? "true" : "false");
-    });
+    }).catch(() => {});
     getThemePref(userId).then((res) => {
       if (!res.error) setThemeChoice(applyTheme(res.theme));
-    });
+    }).catch(() => {});
   }, [userId]);
 
-  const loadInvites = () => {
-    if (!userId) return;
-    setInvitesLoading(true);
+  const loadInvites = useCallback(() => {
+    if (!userId) { setInvitesLoading(false); return; }
     getMyInvites(userId)
       .then((res) => setInvites(res.invites || []))
+      .catch(() => {})
       .finally(() => setInvitesLoading(false));
-  };
+  }, [userId]);
+  useEffect(() => { loadInvites(); }, [loadInvites]);
 
   useEffect(() => {
-    if (activeTab === "requests") loadInvites();
     if (activeTab === "files" && !fileSupport) {
-      getFileSupport().then((res) => !res.error && setFileSupport(res));
+      getFileSupport().then((res) => !res.error && setFileSupport(res)).catch(() => {});
     }
-    if (activeTab === "prefs" && !legal) {
-      getLegal().then((res) => !res.error && setLegal(res));
+    if (activeTab === "legal" && !legal) {
+      getLegal().then((res) => !res.error && setLegal(res)).catch(() => {});
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, userId]);
+  }, [activeTab, fileSupport, legal]);
 
+  /* ── actions ── */
   const handleRespond = async (inviteId, accept) => {
     setRespondingId(inviteId);
-    const res = await respondToInvite(userId, inviteId, accept);
-    setRespondingId(null);
-    if (!res.error) {
-      setInvites((prev) => prev.filter((i) => i._id !== inviteId));
+    try {
+      const res = await respondToInvite(userId, inviteId, accept);
+      if (!res.error) setInvites((prev) => prev.filter((i) => i._id !== inviteId));
+    } finally {
+      setRespondingId(null);
     }
   };
 
-  const saveProfile = async () => {
-    const res = await updateProfile(userId, { name, email, role });
-    setProfileOk(!res.error);
-    setProfileMsg(res.error || res.message || "Profile updated");
-    setTimeout(() => setProfileMsg(""), 3000);
+  const dirty = name !== saved.name || email !== saved.email || role !== saved.role;
+
+  const saveProfile = async (e) => {
+    e.preventDefault();
+    if (!dirty || saving) return;
+    setSaving("profile");
+    try {
+      const res = await updateProfile(userId, { name, email, role });
+      const ok = !res.error;
+      flash("profile", ok, res.error || res.message || "Profile updated");
+      if (ok) {
+        setSaved({ name, email, role });
+        localStorage.setItem("user_name", name);
+        window.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: { name, email, role } }));
+      }
+    } catch {
+      flash("profile", false, "Couldn't save your profile — please try again.");
+    } finally {
+      setSaving("");
+    }
   };
 
-  const savePassword = async () => {
-    if (newPass !== confirmPass) {
-      setPassOk(false);
-      setPassMsg("New passwords do not match");
-      return;
+  const savePassword = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    if (newPass !== confirmPass) { flash("password", false, "New passwords do not match"); return; }
+    if (newPass.length < 6) { flash("password", false, "Password must be at least 6 characters"); return; }
+    setSaving("password");
+    try {
+      const res = await updatePassword(userId, curPass, newPass);
+      flash("password", !res.error, res.error || res.message || "Password updated");
+      if (!res.error) { setCurPass(""); setNewPass(""); setConfirm(""); }
+    } catch {
+      flash("password", false, "Couldn't update your password — please try again.");
+    } finally {
+      setSaving("");
     }
-    if (newPass.length < 6) {
-      setPassOk(false);
-      setPassMsg("Password must be at least 6 characters");
-      return;
-    }
-    const res = await updatePassword(userId, curPass, newPass);
-    setPassOk(!res.error);
-    setPassMsg(res.error || res.message || "Password updated");
-    if (!res.error) { setCurPass(""); setNewPass(""); setConfirm(""); }
-    setTimeout(() => setPassMsg(""), 3000);
   };
 
-  const toggleClaude = async (val) => {
-    if (val && !isVerified) {
-      setUpgradePrompt(true);
-      setTimeout(() => navigate("/bug-plus", { state: { reason: "claude_ai" } }), 1400);
-      return;
-    }
+  const goUpgrade = () => {
+    setUpgradePrompt(true);
+    setTimeout(() => navigate("/bug-plus", { state: { reason: "claude_ai" } }), 1400);
+  };
+
+  const chooseMode = async (val) => {
+    if (claudeSaving || val === claudeMode) return;
+    if (val && !isVerified) { goUpgrade(); return; }
     setClaudeSaving(true);
     setClaudeModeState(val);
     localStorage.setItem("claude_mode", val ? "true" : "false");
-    const res = await setClaudeMode(userId, val);
-    setClaudeSaving(false);
-    if (res.upgrade_required) {
-      setClaudeModeState(false);
-      localStorage.setItem("claude_mode", "false");
-      setUpgradePrompt(true);
-      setTimeout(() => navigate("/bug-plus", { state: { reason: "claude_ai" } }), 1400);
-      return;
+    try {
+      const res = await setClaudeMode(userId, val);
+      if (res.upgrade_required) {
+        setClaudeModeState(false);
+        localStorage.setItem("claude_mode", "false");
+        goUpgrade();
+        return;
+      }
+      flash("claude", !res.error, res.error || (val
+        ? "Claude AI mode enabled — your next upload will use Claude for enhanced analysis."
+        : "Switched to Simple ML mode."), 4500);
+    } catch {
+      setClaudeModeState(!val);
+      localStorage.setItem("claude_mode", !val ? "true" : "false");
+      flash("claude", false, "Couldn't save that — please try again.");
+    } finally {
+      setClaudeSaving(false);
     }
-    setClaudeMsg(res.error || (val ? "Claude AI mode enabled — next upload will use Claude for enhanced analysis." : "Switched to Simple ML mode."));
-    setTimeout(() => setClaudeMsg(""), 4000);
   };
 
   const chooseTheme = async (value) => {
@@ -172,14 +244,15 @@ function Settings() {
     applyTheme(value);
     setThemeChoice(value);
     setThemeSaving(true);
-    const res = await setThemePref(userId, value);
-    setThemeSaving(false);
-    if (res.error) {
+    try {
+      const res = await setThemePref(userId, value);
+      if (res.error) throw new Error(res.error);
+    } catch (err) {
       applyTheme(previous);
       setThemeChoice(previous);
-      setThemeOk(false);
-      setThemeMsg(res.error);
-      setTimeout(() => setThemeMsg(""), 3000);
+      flash("theme", false, (err && err.message) || "Couldn't save your theme.");
+    } finally {
+      setThemeSaving(false);
     }
   };
 
@@ -188,369 +261,339 @@ function Settings() {
     e.target.value = "";
     if (!file) return;
     setAvatarUploading(true);
-    const res = await uploadAvatar(userId, file);
-    setAvatarUploading(false);
-    if (!res.error) {
-      setAvatarUrl(res.avatar_url || "");
-    } else {
-      setProfileOk(false);
-      setProfileMsg(res.error);
-      setTimeout(() => setProfileMsg(""), 3000);
+    try {
+      const res = await uploadAvatar(userId, file);
+      if (!res.error) {
+        setAvatarUrl(res.avatar_url || "");
+        window.dispatchEvent(new CustomEvent(PROFILE_EVENT, { detail: { avatar_url: res.avatar_url || "" } }));
+        flash("profile", true, "Profile photo updated");
+      } else {
+        flash("profile", false, res.error);
+      }
+    } catch {
+      flash("profile", false, "Couldn't upload that photo — please try again.");
+    } finally {
+      setAvatarUploading(false);
     }
   };
 
+  const onTabKey = (e) => {
+    const idx = TAB_KEYS.indexOf(activeTab);
+    let next = null;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (idx + 1) % TAB_KEYS.length;
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (idx - 1 + TAB_KEYS.length) % TAB_KEYS.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = TAB_KEYS.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    selectTab(TAB_KEYS[next]);
+    const btn = tabRefs.current[TAB_KEYS[next]];
+    if (btn) btn.focus();
+  };
+
+  const current = TABS.find((t) => t.key === activeTab);
+  const pwMatch = newPass.length > 0 && newPass === confirmPass;
+  const pwLong = newPass.length >= 6;
+  const canSavePw = curPass && newPass && confirmPass && saving !== "password";
+
   return (
     <Sidebar>
-      <div className="settings-container">
-        <h2 className="settings-title">Settings</h2>
+      <div className="sx">
 
-        <div className="settings-tabs">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              className={`settings-tab ${activeTab === tab.key ? "active-tab" : ""}`}
-              onClick={() => setActiveTab(tab.key)}
-            >
-              {tab.label}
-              {tab.key === "requests" && invites.length > 0 && (
-                <span className="settings-tab-badge">{invites.length}</span>
-              )}
-            </button>
-          ))}
-        </div>
+        <header className="sx-top sx-rise">
+          <h1>Settings</h1>
+          <p>Manage your account, how bugs are analyzed and how Bug Detector looks.</p>
+        </header>
 
-        {activeTab === "requests" && (
-          <div className="settings-requests-panel">
-            <h3 style={{ margin: "4px 0 16px", color: "#1e293b" }}>Team Join Requests</h3>
+        <div className="sx-layout">
 
-            {invitesLoading && <p style={{ color: "#64748b" }}>Loading…</p>}
-
-            {!invitesLoading && invites.length === 0 && (
-              <div style={{ color: "#94a3b8", textAlign: "center", padding: "40px 0" }}>
-                <FaUserPlus style={{ fontSize: 28, marginBottom: 10, opacity: 0.5 }} />
-                <p>No pending team requests</p>
-              </div>
-            )}
-
-            {invites.map((inv) => (
-              <div key={inv._id} className="settings-request-row">
-                <div className="settings-request-icon">
-                  <FaUserPlus />
-                </div>
-                <div className="settings-request-info">
-                  <strong>{inv.team_name}</strong>
-                  <span>Invited by {inv.invited_by_name}</span>
-                </div>
-                <div className="settings-request-actions">
-                  <button
-                    className="settings-request-accept"
-                    disabled={respondingId === inv._id}
-                    onClick={() => handleRespond(inv._id, true)}
-                  >
-                    <FaCheck /> Accept
-                  </button>
-                  <button
-                    className="settings-request-reject"
-                    disabled={respondingId === inv._id}
-                    onClick={() => handleRespond(inv._id, false)}
-                  >
-                    <FaTimes /> Reject
-                  </button>
-                </div>
-              </div>
+          {/* ── section nav ── */}
+          <div className="sx-nav sx-rise" style={{ "--i": 1 }} role="tablist" aria-label="Settings sections" onKeyDown={onTabKey}>
+            {TABS.map((t) => (
+              <button
+                key={t.key} type="button" role="tab" id={`sx-tab-${t.key}`} aria-controls="sx-panel"
+                aria-selected={activeTab === t.key} tabIndex={activeTab === t.key ? 0 : -1}
+                ref={(el) => { tabRefs.current[t.key] = el; }}
+                className={`sx-tab${activeTab === t.key ? " on" : ""}`}
+                onClick={() => selectTab(t.key)}
+              >
+                <span className="sx-tab-ico" aria-hidden="true">{t.icon}</span>
+                <span className="sx-tab-text">
+                  <span className="sx-tab-label">{t.label}</span>
+                  <small>{t.hint}</small>
+                </span>
+                {t.key === "requests" && invites.length > 0 && (
+                  <span className="sx-tab-badge" aria-label={`${invites.length} pending`}>{invites.length}</span>
+                )}
+              </button>
             ))}
           </div>
-        )}
 
-        {activeTab === "files" && (
-          <div className="settings-files-panel">
-            <div className="settings-files-head">
-              <div className="settings-files-icon"><FaFileAlt /></div>
+          {/* ── panel ── */}
+          <section className="sx-panel sx-rise" style={{ "--i": 2 }} role="tabpanel" id="sx-panel" aria-labelledby={`sx-tab-${activeTab}`}>
+            <div className="sx-panel-head">
+              <span className="sx-panel-ico" aria-hidden="true">{current.icon}</span>
               <div>
-                <h3>Supported File Types</h3>
-                <p>These are the exact file types the bug-detection pipeline accepts — the same list enforced on Upload.</p>
+                <h2>{current.label}</h2>
+                <p>{current.hint}</p>
               </div>
             </div>
 
-            {!fileSupport && <p style={{ color: "#94a3b8" }}>Loading…</p>}
-
-            {fileSupport && (
-              <>
-                <div className="settings-ext-grid">
-                  {fileSupport.allowed_extensions.map((ext) => (
-                    <div className="settings-ext-chip" key={ext}>
-                      <span className="settings-ext-code">{ext}</span>
-                      <span className="settings-ext-label">{EXT_LABELS[ext] || ext}</span>
+            {/* PROFILE */}
+            {activeTab === "profile" && (
+              <form className="sx-body" onSubmit={saveProfile} noValidate>
+                <div className="sx-hero">
+                  <div className="sx-avatar">
+                    <Avatar name={name} avatarUrl={avatarUrl} size={88} fontSize={30} />
+                    <button
+                      type="button" className="sx-avatar-cam" disabled={avatarUploading} aria-label="Change profile photo"
+                      onClick={() => avatarInputRef.current && avatarInputRef.current.click()}
+                    >
+                      <FaCamera aria-hidden="true" />
+                    </button>
+                    <input ref={avatarInputRef} type="file" accept="image/*" hidden disabled={avatarUploading} onChange={handleAvatarFile} />
+                  </div>
+                  <div className="sx-hero-text">
+                    <div className="sx-hero-name">
+                      <strong>{name || "Your name"}</strong>
+                      {isVerified && <VerifiedBadge size={16} />}
                     </div>
+                    <span className="sx-hero-mail">{email || "—"}</span>
+                    <div className="sx-hero-actions">
+                      <button
+                        type="button" className="sx-btn sx-btn-outline" disabled={avatarUploading}
+                        onClick={() => avatarInputRef.current && avatarInputRef.current.click()}
+                      >
+                        <FaCamera aria-hidden="true" /> {avatarUploading ? "Uploading…" : "Change photo"}
+                      </button>
+                      <small>JPG or PNG, up to 5 MB</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sx-grid">
+                  <div className="sx-field">
+                    <label htmlFor="sx-name">Full name</label>
+                    <input id="sx-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" disabled={!profileLoaded} />
+                  </div>
+                  <div className="sx-field">
+                    <label htmlFor="sx-role">Role</label>
+                    <input id="sx-role" type="text" value={role} onChange={(e) => setRole(e.target.value)} placeholder="QA Engineer" autoComplete="organization-title" disabled={!profileLoaded} />
+                  </div>
+                  <div className="sx-field sx-span">
+                    <label htmlFor="sx-email">Email address</label>
+                    <input id="sx-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" autoComplete="email" disabled={!profileLoaded} />
+                  </div>
+                </div>
+
+                <div className="sx-actions">
+                  <button type="submit" className="sx-btn sx-btn-solid" disabled={!dirty || saving === "profile"}>
+                    {saving === "profile" ? "Saving…" : "Save changes"}
+                  </button>
+                  {dirty && saving !== "profile" && <span className="sx-hint">You have unsaved changes</span>}
+                  <Status msg={msgs.profile} />
+                </div>
+              </form>
+            )}
+
+            {/* SECURITY */}
+            {activeTab === "security" && (
+              <form className="sx-body" onSubmit={savePassword} noValidate>
+                <p className="sx-lead">Use a password you don't use anywhere else. You'll stay signed in on this device.</p>
+                <div className="sx-grid">
+                  <div className="sx-span">
+                    <PasswordField id="sx-cur" label="Current password" value={curPass} onChange={setCurPass} autoComplete="current-password"
+                      show={showPw.cur} onToggle={() => setShowPw((s) => ({ ...s, cur: !s.cur }))} placeholder="Enter current password" />
+                  </div>
+                  <PasswordField id="sx-new" label="New password" value={newPass} onChange={setNewPass} autoComplete="new-password"
+                    show={showPw.next} onToggle={() => setShowPw((s) => ({ ...s, next: !s.next }))} placeholder="Enter new password" />
+                  <PasswordField id="sx-confirm" label="Confirm new password" value={confirmPass} onChange={setConfirm} autoComplete="new-password"
+                    show={showPw.confirm} onToggle={() => setShowPw((s) => ({ ...s, confirm: !s.confirm }))} placeholder="Re-enter new password" />
+                </div>
+
+                <ul className="sx-checks" aria-label="Password requirements">
+                  <li className={pwLong ? "ok" : ""}>{pwLong ? <FaCheckCircle aria-hidden="true" /> : <FaCircle aria-hidden="true" />} At least 6 characters</li>
+                  <li className={pwMatch ? "ok" : ""}>{pwMatch ? <FaCheckCircle aria-hidden="true" /> : <FaCircle aria-hidden="true" />} Both new passwords match</li>
+                </ul>
+
+                <div className="sx-actions">
+                  <button type="submit" className="sx-btn sx-btn-solid" disabled={!canSavePw}>
+                    {saving === "password" ? "Updating…" : "Update password"}
+                  </button>
+                  <Status msg={msgs.password} />
+                </div>
+              </form>
+            )}
+
+            {/* AI ANALYSIS */}
+            {activeTab === "ai" && (
+              <div className="sx-body">
+                <p className="sx-lead">
+                  Choose how each detected bug is explained. This applies to your <strong>next upload</strong>.
+                </p>
+
+                <div className="sx-modes" role="radiogroup" aria-label="Analysis mode">
+                  <button
+                    type="button" role="radio" aria-checked={!claudeMode} disabled={claudeSaving}
+                    className={`sx-mode${!claudeMode ? " on" : ""}`} onClick={() => chooseMode(false)}
+                  >
+                    <span className="sx-mode-top">
+                      <span className="sx-mode-ico"><FaBolt aria-hidden="true" /></span>
+                      <span className="sx-mode-title">Simple ML</span>
+                      <span className="sx-mode-radio" aria-hidden="true">{!claudeMode && <FaCheck />}</span>
+                    </span>
+                    <span className="sx-mode-desc">The built-in machine-learning model only — fast, with no external API calls.</span>
+                    <span className="sx-pts">
+                      <span>ML ensemble model</span>
+                      <span>Fast (~3 s per file)</span>
+                      <span>No external API</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button" role="radio" aria-checked={claudeMode} disabled={claudeSaving}
+                    className={`sx-mode is-ai${claudeMode ? " on" : ""}`} onClick={() => chooseMode(true)}
+                  >
+                    <span className="sx-mode-top">
+                      <span className="sx-mode-ico"><FaMagic aria-hidden="true" /></span>
+                      <span className="sx-mode-title">Claude AI</span>
+                      {!isVerified && <span className="sx-plus"><FaCrown aria-hidden="true" /> Bug Plus</span>}
+                      <span className="sx-mode-radio" aria-hidden="true">{claudeMode && <FaCheck />}</span>
+                    </span>
+                    <span className="sx-mode-desc">Every bug is sent to Claude for deep analysis, root-cause reasoning and corrected code.</span>
+                    <span className="sx-pts">
+                      <span>ML model + Claude API</span>
+                      <span>Slower (~10–30 s per bug)</span>
+                      <span>Richer, code-level fixes</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div className="sx-actions">
+                  {claudeSaving && <span className="sx-hint">Saving…</span>}
+                  <Status msg={msgs.claude} />
+                </div>
+              </div>
+            )}
+
+            {/* APPEARANCE */}
+            {activeTab === "appearance" && (
+              <div className="sx-body">
+                <p className="sx-lead">Your choice is saved to this account and applied everywhere you sign in.</p>
+                <div className="sx-themes" role="radiogroup" aria-label="Theme">
+                  {[{ v: "light", label: "Light", icon: <FaSun aria-hidden="true" /> }, { v: "dark", label: "Dark", icon: <FaMoon aria-hidden="true" /> }].map((t) => (
+                    <button
+                      key={t.v} type="button" role="radio" aria-checked={themeChoice === t.v} disabled={themeSaving}
+                      className={`sx-theme${themeChoice === t.v ? " on" : ""}`} onClick={() => chooseTheme(t.v)}
+                    >
+                      <span className={`sx-theme-prev is-${t.v}`} aria-hidden="true">
+                        <i /><i /><i />
+                        <b /><b className="short" />
+                      </span>
+                      <span className="sx-theme-label">
+                        {t.icon} {t.label}
+                        {themeChoice === t.v && <FaCheck className="sx-theme-check" aria-hidden="true" />}
+                      </span>
+                    </button>
                   ))}
                 </div>
-
-                <div className="settings-files-limit">
-                  <FaHdd />
-                  <span>Maximum file size: <strong>{fileSupport.max_file_mb} MB</strong> per upload</span>
+                <div className="sx-actions">
+                  {themeSaving && <span className="sx-hint">Saving…</span>}
+                  <Status msg={msgs.theme} />
                 </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {activeTab === "prefs" && (
-          <div className="settings-legal-panel">
-            <div className="settings-legal-tabs">
-              <button
-                className={legalDoc === "terms" ? "active" : ""}
-                onClick={() => setLegalDoc("terms")}
-              >
-                <FaFileContract /> Terms &amp; Conditions
-              </button>
-              <button
-                className={legalDoc === "privacy" ? "active" : ""}
-                onClick={() => setLegalDoc("privacy")}
-              >
-                <FaShieldAlt /> Privacy Policy
-              </button>
-            </div>
-
-            {!legal && <p style={{ color: "#94a3b8", padding: "20px 0" }}>Loading…</p>}
-
-            {legal && (
-              <div className="settings-legal-body">
-                {(legalDoc === "terms" ? legal.terms : legal.privacy)}
               </div>
             )}
-          </div>
-        )}
 
-        {activeTab === "theme" && (
-          <div className="settings-theme-panel">
-            <div className="settings-files-head">
-              <div className="settings-files-icon"><FaPalette /></div>
-              <div>
-                <h3>Appearance</h3>
-                <p>Pick how Bug Detector looks. Your choice is saved to this account and applied automatically everywhere you log in.</p>
-              </div>
-            </div>
-
-            <div className="settings-theme-grid">
-              <button
-                type="button"
-                className={`settings-theme-card${themeChoice === "light" ? " active" : ""}`}
-                onClick={() => chooseTheme("light")}
-                disabled={themeSaving}
-              >
-                <span className="settings-theme-preview settings-theme-preview-light">
-                  <span className="settings-theme-preview-dot" />
-                  <span className="settings-theme-preview-dot" />
-                  <span className="settings-theme-preview-dot" />
-                  <span className="settings-theme-preview-bar" />
-                  <span className="settings-theme-preview-bar short" />
-                </span>
-                <span className="settings-theme-card-label">
-                  <FaSun /> Light
-                  {themeChoice === "light" && <FaCheck className="settings-theme-check" />}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className={`settings-theme-card${themeChoice === "dark" ? " active" : ""}`}
-                onClick={() => chooseTheme("dark")}
-                disabled={themeSaving}
-              >
-                <span className="settings-theme-preview settings-theme-preview-dark">
-                  <span className="settings-theme-preview-dot" />
-                  <span className="settings-theme-preview-dot" />
-                  <span className="settings-theme-preview-dot" />
-                  <span className="settings-theme-preview-bar" />
-                  <span className="settings-theme-preview-bar short" />
-                </span>
-                <span className="settings-theme-card-label">
-                  <FaMoon /> Dark
-                  {themeChoice === "dark" && <FaCheck className="settings-theme-check" />}
-                </span>
-              </button>
-            </div>
-
-            {themeSaving && <p className="settings-theme-status">Saving…</p>}
-            {themeMsg && (
-              <p className="settings-theme-status" style={{ color: themeOk ? "var(--success)" : "var(--danger)" }}>
-                {themeMsg}
-              </p>
-            )}
-          </div>
-        )}
-
-        {activeTab === "profile" && (
-        <>
-        <div className="settings-content">
-
-          {/* Left — Profile Info */}
-          <div className="card1">
-            <h3>
-              Profile Information
-              {isVerified && <VerifiedBadge size={15} />}
-            </h3>
-
-            <div className="settings-avatar-row">
-              <Avatar name={name} avatarUrl={avatarUrl} size={64} fontSize={22} />
-              <div className="settings-avatar-actions">
-                <button
-                  type="button"
-                  className="settings-avatar-btn"
-                  disabled={avatarUploading}
-                  onClick={() => avatarInputRef.current && avatarInputRef.current.click()}
-                >
-                  {avatarUploading ? "Uploading…" : "Change Photo"}
-                </button>
-                <input
-                  ref={avatarInputRef}
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  disabled={avatarUploading}
-                  onChange={handleAvatarFile}
-                />
-                <span className="settings-avatar-hint">JPG or PNG, up to 5MB</span>
-              </div>
-            </div>
-
-            <label>Full Name</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
-
-            <label>Email Address</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="example@email.com" />
-
-            <label>Role</label>
-            <input type="text" value={role} onChange={(e) => setRole(e.target.value)} placeholder="QA Engineer" />
-
-            {profileMsg && (
-              <p style={{ color: profileOk ? "#16a34a" : "#dc2626", fontSize: "14px" }}>{profileMsg}</p>
-            )}
-
-            <button className="btn" onClick={saveProfile}>Save Changes</button>
-          </div>
-
-          {/* Right — Change Password */}
-          <div className="card2">
-            <h3>Change Password</h3>
-
-            <label>Current Password</label>
-            <input type="password" value={curPass} onChange={(e) => setCurPass(e.target.value)} placeholder="Enter current password" />
-
-            <label>New Password</label>
-            <input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="Enter new password" />
-
-            <label>Confirm Password</label>
-            <input type="password" value={confirmPass} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm password" />
-
-            {passMsg && (
-              <p style={{ color: passOk ? "#16a34a" : "#dc2626", fontSize: "14px" }}>{passMsg}</p>
-            )}
-
-            <button className="btn" onClick={savePassword}>Update Password</button>
-          </div>
-
-        </div>
-
-        {/* Claude AI Mode Toggle — full width card */}
-        <div style={{
-          marginTop: "24px",
-          background: "#fff",
-          borderRadius: "14px",
-          padding: "24px 28px",
-          boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
-          border: claudeMode ? "2px solid #7c3aed" : "2px solid #e5e7eb",
-          transition: "border 0.3s",
-        }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
-
-            {/* Left info */}
-            <div style={{ flex: 1, minWidth: "260px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                <span style={{ fontSize: "22px" }}>🤖</span>
-                <h3 style={{ margin: 0, fontSize: "17px", color: "#1e293b" }}>Claude AI Enhanced Analysis</h3>
-                {claudeMode && (
-                  <span style={{
-                    background: "#7c3aed", color: "#fff", fontSize: "11px",
-                    padding: "2px 8px", borderRadius: "20px", fontWeight: "600"
-                  }}>ACTIVE</span>
-                )}
-                {!isVerified && (
-                  <span style={{
-                    background: "linear-gradient(135deg, #fbbf24, #f59e0b)", color: "#fff", fontSize: "11px",
-                    padding: "2px 10px", borderRadius: "20px", fontWeight: "700"
-                  }}>👑 BUG PLUS</span>
+            {/* TEAM REQUESTS */}
+            {activeTab === "requests" && (
+              <div className="sx-body">
+                {invitesLoading ? (
+                  <div className="sx-skels" aria-hidden="true"><div className="sx-skel" /><div className="sx-skel" /></div>
+                ) : invites.length === 0 ? (
+                  <div className="sx-empty">
+                    <span className="sx-empty-ico" aria-hidden="true"><FaInbox /></span>
+                    <h3>No pending team requests</h3>
+                    <p>When someone invites you to a project, the invitation shows up here.</p>
+                  </div>
+                ) : (
+                  <ul className="sx-invites">
+                    {invites.map((inv) => (
+                      <li key={inv._id} className="sx-invite">
+                        <span className="sx-invite-ico" aria-hidden="true"><FaUserPlus /></span>
+                        <div className="sx-invite-info">
+                          <strong>{inv.team_name}</strong>
+                          <span>Invited by {inv.invited_by_name}</span>
+                        </div>
+                        <div className="sx-invite-actions">
+                          <button type="button" className="sx-btn sx-btn-solid" disabled={respondingId === inv._id} onClick={() => handleRespond(inv._id, true)}>
+                            <FaCheck aria-hidden="true" /> Accept
+                          </button>
+                          <button type="button" className="sx-btn sx-btn-danger" disabled={respondingId === inv._id} onClick={() => handleRespond(inv._id, false)}>
+                            <FaTimes aria-hidden="true" /> Reject
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-              <p style={{ color: "#64748b", fontSize: "13px", margin: "0 0 12px 0", lineHeight: "1.6" }}>
-                When <b>ON</b> — each detected bug is sent to <b>Claude AI</b> for deep analysis:
-                enhanced explanations, specific root-cause reasoning, and <b>actual corrected code</b> for every bug.
-                <br />
-                When <b>OFF</b> — uses the built-in ML model only (fast, no API calls).
-              </p>
+            )}
 
-              <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
-                <div style={{ fontSize: "12px", color: "#64748b" }}>
-                  <b style={{ color: "#1e293b" }}>Simple Mode (OFF)</b><br />
-                  • ML ensemble model<br />
-                  • Fast (~3s per file)<br />
-                  • No external API
-                </div>
-                <div style={{ fontSize: "12px", color: "#64748b" }}>
-                  <b style={{ color: "#7c3aed" }}>Claude AI Mode (ON)</b><br />
-                  • ML model + Claude API<br />
-                  • Slower (~10-30s per bug)<br />
-                  • Richer, code-level fixes
-                </div>
+            {/* FILE TYPES */}
+            {activeTab === "files" && (
+              <div className="sx-body">
+                <p className="sx-lead">These are the exact file types the bug-detection pipeline accepts — the same list enforced on Upload.</p>
+                {!fileSupport ? (
+                  <div className="sx-skels" aria-hidden="true"><div className="sx-skel" /></div>
+                ) : (
+                  <>
+                    <ul className="sx-exts">
+                      {fileSupport.allowed_extensions.map((ext) => (
+                        <li className="sx-ext" key={ext}>
+                          <code>{ext}</code>
+                          <span>{EXT_LABELS[ext] || ext}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="sx-callout">
+                      <FaHdd aria-hidden="true" />
+                      <span>Maximum file size: <strong>{fileSupport.max_file_mb} MB</strong> per upload</span>
+                    </div>
+                  </>
+                )}
               </div>
+            )}
 
-              {claudeMsg && (
-                <p style={{
-                  marginTop: "12px", fontSize: "13px", padding: "8px 12px", borderRadius: "6px",
-                  background: claudeMode ? "#f3e8ff" : "#f1f5f9",
-                  color: claudeMode ? "#7c3aed" : "#64748b",
-                  border: `1px solid ${claudeMode ? "#ddd6fe" : "#e2e8f0"}`
-                }}>{claudeMsg}</p>
-              )}
-            </div>
-
-            {/* Right toggle */}
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", paddingTop: "4px" }}>
-              <div
-                onClick={() => !claudeSaving && toggleClaude(!claudeMode)}
-                style={{
-                  width: "64px", height: "34px", borderRadius: "34px", cursor: claudeSaving ? "wait" : "pointer",
-                  background: claudeMode ? "#7c3aed" : "#d1d5db",
-                  position: "relative", transition: "background 0.3s",
-                  boxShadow: claudeMode ? "0 0 12px rgba(124,58,237,0.4)" : "none"
-                }}
-              >
-                <div style={{
-                  position: "absolute", top: "4px",
-                  left: claudeMode ? "34px" : "4px",
-                  width: "26px", height: "26px", borderRadius: "50%",
-                  background: "#fff", boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-                  transition: "left 0.3s",
-                }} />
+            {/* LEGAL */}
+            {activeTab === "legal" && (
+              <div className="sx-body">
+                <div className="sx-seg" role="group" aria-label="Legal document">
+                  <button type="button" aria-pressed={legalDoc === "terms"} className={legalDoc === "terms" ? "on" : ""} onClick={() => setLegalDoc("terms")}>
+                    <FaFileContract aria-hidden="true" /> Terms &amp; Conditions
+                  </button>
+                  <button type="button" aria-pressed={legalDoc === "privacy"} className={legalDoc === "privacy" ? "on" : ""} onClick={() => setLegalDoc("privacy")}>
+                    <FaShieldAlt aria-hidden="true" /> Privacy Policy
+                  </button>
+                </div>
+                {!legal ? (
+                  <div className="sx-skels" aria-hidden="true"><div className="sx-skel tall" /></div>
+                ) : (
+                  <div className="sx-legal" tabIndex={0} aria-label={legalDoc === "terms" ? "Terms and Conditions" : "Privacy Policy"}>
+                    {legalDoc === "terms" ? legal.terms : legal.privacy}
+                  </div>
+                )}
               </div>
-              <span style={{ fontSize: "12px", fontWeight: "600", color: claudeMode ? "#7c3aed" : "#94a3b8" }}>
-                {claudeSaving ? "Saving..." : claudeMode ? "Claude ON" : "Simple"}
-              </span>
-            </div>
-
-          </div>
+            )}
+          </section>
         </div>
-        </>
-        )}
 
         {upgradePrompt && (
-          <div className="team-upgrade-overlay">
-            <div className="team-upgrade-card">
-              <div className="team-upgrade-icon">👑</div>
+          <div className="sx-upgrade" role="status" aria-live="polite">
+            <div className="sx-upgrade-card">
+              <span className="sx-upgrade-ico" aria-hidden="true"><FaCrown /></span>
               <h2>That's a Bug Plus feature</h2>
               <p>Taking you to Bug Plus…</p>
-              <div className="team-upgrade-spinner" />
+              <span className="sx-spinner" aria-hidden="true" />
             </div>
           </div>
         )}

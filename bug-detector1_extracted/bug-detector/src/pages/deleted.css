@@ -785,3 +785,9 @@
   from { opacity: 0; transform: translate(-50%, 10px); }
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
+
+/* small phones: the stat boxes go one per row (two per row overflowed at 320px) */
+@media (max-width: 560px) {
+  .deleted-info-row { grid-template-columns: minmax(0, 1fr); }
+  .deleted-info-box { min-width: 0; }
+}
